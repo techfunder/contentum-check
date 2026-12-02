@@ -30,7 +30,7 @@ test('docs mention what agents need', () => {
 });
 test('repository text carries no prices and none of the banned words', () => {
   const banned = ['ST' + 'RIX'];
-  for (const f of ['README.md', 'docs/agents.md', 'AGENTS.md', 'llms.txt', 'CHANGELOG.md', 'server.json', 'smithery.yaml', 'ROADMAP.md', 'docs/owner-workflow.md', 'docs/samples/report-contentum.com.md', 'docs/samples/outreach-draft-format.txt', 'src/outreach.js', 'src/impact.js']) {
+  for (const f of ['README.md', 'docs/agents.md', 'AGENTS.md', 'llms.txt', 'CHANGELOG.md', 'server.json', 'smithery.yaml', 'ROADMAP.md', 'docs/owner-workflow.md', 'docs/samples/report-contentum.com.md', 'src/impact.js']) {
     const t = read(f);
     for (const b of banned) assert.ok(!t.includes(b), f);
     assert.ok(!/€|\bEUR\b/.test(t), f + ' mentions a price');

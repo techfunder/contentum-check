@@ -1,8 +1,8 @@
 {
   "name": "contentum-check",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "mcpName": "io.github.techfunder/contentum-check",
-  "description": "Passive external security check of one domain plus the owner workflow for security services: owner report, public contact discovery, outreach draft. CLI, web UI, MCP server and A2A agent. Node core only.",
+  "description": "Passive external security check of one domain plus the owner report for security services. CLI, web UI, MCP server and A2A agent. Node core only.",
   "license": "MIT",
   "bin": {
     "contentum-check": "bin/contentum-check.js",
@@ -43,7 +43,6 @@
     "model-context-protocol",
     "msp",
     "mta-sts",
-    "outreach",
     "responsible-disclosure",
     "scanner",
     "security",
