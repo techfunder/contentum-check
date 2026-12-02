@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/techfunder/contentum-check/main/schema/result.v1.schema.json",
+  "title": "CONTENTUM Check result",
+  "description": "Stable result format of contentum-check (schemaVersion 1.x). Minor versions only add optional fields; consumers must ignore unknown fields. A breaking change raises schemaVersion to 2.0 and ships as result.v2.schema.json.",
+  "type": "object",
+  "required": ["schemaVersion", "tool", "domain", "host", "checkedAt", "durationMs", "passive", "status", "score", "grade", "summary", "findings", "error", "deeperScans", "scope"],
+  "properties": {
+    "schemaVersion": { "type": "string", "pattern": "^1\\.[0-9]+$", "description": "Format version, major.minor." },
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "contentum-check" }, "version": { "type": "string" } }
+    },
+    "domain": { "type": "string", "description": "Normalized domain that was checked." },
+    "host": { "type": "string", "description": "Host name that was contacted (the domain or its www name)." },
+    "checkedAt": { "type": "string", "description": "ISO 8601 timestamp (UTC) of the check." },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "passive": { "const": true, "description": "Always true. The check never scans ports, logs in or sends payloads." },
+    "status": {
+      "enum": ["complete", "blocked", "nxdomain", "error"],
+      "description": "complete: findings are present. blocked: target resolves only to non-public addresses and was refused. nxdomain: the domain does not exist. error: the check could not finish."
+    },
+    "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "description": "Weighted score, null unless status is complete." },
+    "grade": { "enum": ["A", "B", "C", "D", "E", null], "description": "A is 90 and up, B 75, C 60, D 40, otherwise E. null unless status is complete." },
+    "web": { "type": "boolean", "description": "The domain has a reachable web address." },
+    "mx": { "type": "boolean", "description": "The domain has MX records." },
+    "redirectsTo": { "type": "string", "description": "Present when the start page redirects to a different host; header checks are then skipped." },
+    "summary": {
+      "type": "object",
+      "required": ["pass", "warn", "fail", "topIssues"],
+      "properties": {
+        "pass": { "type": "integer", "minimum": 0 },
+        "warn": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "topIssues": { "type": "array", "items": { "type": "string" }, "description": "Ids of up to three most severe non-passing findings." }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Sorted by severity, most severe first.",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object", "required": ["code", "message"], "properties": { "code": { "type": "string" }, "message": { "type": "string" } } }
+      ]
+    },
+    "deeperScans": {
+      "type": "object",
+      "required": ["provider", "url", "note"],
+      "properties": { "provider": { "type": "string" }, "url": { "type": "string" }, "note": { "type": "string" } }
+    },
+    "scope": { "type": "string", "description": "What the check looked at and what it never does." }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "group", "status", "severity", "title", "explanation", "fix", "references", "deeperScan", "data"],
+      "properties": {
+        "id": {
+          "enum": ["tls_cert", "tls_version", "tls_legacy", "https_redirect", "hsts", "csp", "xfo", "xcto", "referrer", "disclosure", "cookies", "security_txt", "spf", "dmarc", "mta_sts", "tls_rpt", "caa"],
+          "description": "Stable check id. New ids may be added in minor versions, so consumers should tolerate unknown ids."
+        },
+        "group": { "enum": ["tls", "headers", "mail", "org"] },
+        "status": { "enum": ["pass", "warn", "fail"] },
+        "severity": { "enum": ["info", "low", "medium", "high", "critical"], "description": "info for passing checks." },
+        "title": { "type": "string" },
+        "explanation": { "type": "string", "description": "Plain-English meaning of this result for this domain." },
+        "fix": { "type": "string", "description": "Concrete remediation hint. Empty for passing checks." },
+        "references": { "type": "array", "items": { "type": "string" }, "description": "Standards and documentation URLs." },
+        "deeperScan": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "object", "required": ["url", "reason"], "properties": { "url": { "type": "string" }, "reason": { "type": "string" } } }
+          ],
+          "description": "Set when a permission-based deeper scan adds information a passive check cannot."
+        },
+        "data": { "type": "object", "description": "Raw values behind the result. Keys depend on the check and are not part of the stability promise." }
+      }
+    }
+  }
+}
