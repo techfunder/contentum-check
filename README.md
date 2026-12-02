@@ -48,6 +48,10 @@ Samples built from a real scan of contentum.com (our own domain): [`docs/samples
 
 Ground rules: check domains you own, manage, or have a legitimate reason to look at from the outside; send one message, not a sequence (if you use the partner service, you are the sender and you are responsible for it); stop when the answer is no; never publish what you found; follow the rules for unsolicited business e-mail where you and the recipient are.
 
+## Languages
+
+CLI text, owner report and web UI in 26 languages with `--lang CODE` (default `en`): en, de, es, fr, pt, it, nl, pl, tr, ru, uk, ar, fa, ur, hi, zh, ja, ko, vi, id, sv, cs, da, no, fi, ro. Arabic, Persian and Urdu are right-to-left. The JSON result stays English. Details: [docs/i18n.md](docs/i18n.md).
+
 ## Quick start
 
 ```bash

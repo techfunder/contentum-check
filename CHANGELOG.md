@@ -5,6 +5,8 @@
 - Removed: `--contacts`, `--outreach` and the options `--from`, `--company`, `--reply-to`, with `src/contacts.js`, `src/outreach.js`, their tests and the outreach sample. Using the removed flags now exits with code 2 and a message that names the partner service.
 - `--pack DIR` writes `result.json`, `report.md` and `report.html` (no `contacts.json`, no `outreach-draft.txt`).
 - Docs, README, ROADMAP, llms.txt and AGENTS.md updated. 1.10.0 stays available in the git history and on npm/GitHub for anyone who needs the old behaviour.
+- Languages: `--lang CODE` for CLI text, the owner report (md/html), `--pack` and the web UI in 26 languages (the 22 contentum.com languages plus da, no, fi, ro). HTML output carries `lang` and `dir`; ar, fa and ur are right-to-left. The web UI gets a language menu and serves catalogs at `i18n/<code>.json`. JSON output stays English. See `docs/i18n.md`.
+- Internal: `src/i18n.js`, `src/locales/*.json`, `test/i18n.test.js`.
 
 ## 1.10.0
 - Owner workflow: from a scan to helping the owner. Passive only, nothing is ever sent.
