@@ -1,0 +1,17 @@
+{
+  "name": "contentum-check",
+  "version": "1.6.0",
+  "description": "Passive external security check of one domain: TLS, security headers, SPF/DMARC/CAA, security.txt. Node core only.",
+  "license": "MIT",
+  "bin": {
+    "contentum-check": "bin/contentum-check.js"
+  },
+  "main": "src/check.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "Techfunder World AG"
+}

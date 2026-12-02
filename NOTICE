@@ -1,0 +1,12 @@
+CONTENTUM Check
+Copyright (c) 2026 Techfunder World AG
+
+Licensed under the MIT License.
+See the file LICENSE.
+
+This repository does not bundle third-party source code. The check engine uses
+only the Node.js standard library (dns, tls, http, https, net). Node.js itself
+is MIT-licensed and is a runtime requirement, not shipped in this tree.
+
+The names CONTENTUM and CONTENTUM Check, and their logos, are trademarks of
+Techfunder World AG and are not licensed under the MIT License.
