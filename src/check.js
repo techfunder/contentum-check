@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Techfunder World AG
 'use strict';
-// CONTENTUM Check (v1.6) — passive external check of one domain. It only looks at what every visitor and every mail
+// CONTENTUM Check (v1.7) — passive external check of one domain. It only looks at what every visitor and every mail
 // server already sees: DNS records, one TLS handshake, the response headers of the start page and security.txt.
 // No port scan, no login attempt, no payloads. Node core only.
 //   normalize(input) -> hostname | null
@@ -15,9 +15,9 @@ const UA = 'CONTENTUM-Check/1.0 (+https://contentum.com/check/)';
 const T = 7000;
 const R = new Resolver({ timeout: 3000, tries: 2 });
 const WEIGHTS = { tls_cert: 3, tls_version: 2, tls_legacy: 2, https_redirect: 2, hsts: 2, csp: 1, xfo: 1, xcto: 1, referrer: 0.5, disclosure: 1, cookies: 1,
-  security_txt: 1, spf: 2, dmarc: 3, caa: 0.5 };
+  security_txt: 1, spf: 2, dmarc: 3, mta_sts: 1, tls_rpt: 0.5, caa: 0.5 };
 const GROUP = { tls_cert: 'tls', tls_version: 'tls', tls_legacy: 'tls', https_redirect: 'tls', hsts: 'headers', csp: 'headers', xfo: 'headers', xcto: 'headers',
-  referrer: 'headers', disclosure: 'headers', cookies: 'headers', spf: 'mail', dmarc: 'mail', security_txt: 'org', caa: 'org' };
+  referrer: 'headers', disclosure: 'headers', cookies: 'headers', spf: 'mail', dmarc: 'mail', mta_sts: 'mail', tls_rpt: 'mail', security_txt: 'org', caa: 'org' };
 
 function normalize(input) {
   let s = String(input || '').trim().toLowerCase();
@@ -58,6 +58,18 @@ async function addr(host) {
   const v4 = a4.filter(v4public), v6 = a6.filter(v6public);
   if ((a4.length || a6.length) && !v4.length && !v6.length) return { blocked: true };
   return { ip: v4[0] || v6[0] || null };
+}
+
+// MTA-STS (RFC 8461) and TLS-RPT (RFC 8460) are announced by DNS TXT records; this reads only those two records
+function mtaStsRecord(txts) {
+  const r = (txts || []).map(x => [].concat(x).join('')).find(x => /^v=STSv1\s*;/i.test(x.trim()));
+  if (!r) return { found: false };
+  return { found: true, id: /;\s*id\s*=\s*[A-Za-z0-9]{1,32}\s*(;|$)/i.test(r) };
+}
+function tlsRptRecord(txts) {
+  const r = (txts || []).map(x => [].concat(x).join('')).find(x => /^v=TLSRPTv1\s*;/i.test(x.trim()));
+  if (!r) return { found: false };
+  return { found: true, rua: /;\s*rua\s*=\s*(mailto:|https:)\S+/i.test(r) };
 }
 
 function tlsProbe(ip, host, extra) {
@@ -121,7 +133,8 @@ async function run(domain) {
   let a = await addr(domain);
   if (a.blocked) return Object.assign(out, { error: 'blocked', ms: Date.now() - t0 });
   if (!a.ip && !domain.startsWith('www.')) { const w = await addr('www.' + domain); if (w.ip) { a = w; out.host = 'www.' + domain; } }
-  const mailP = Promise.all([R.resolveMx(domain).catch(() => []), R.resolveTxt(domain).catch(() => []), R.resolveTxt('_dmarc.' + domain).catch(() => []), R.resolveCaa(domain).catch(() => [])]);
+  const mailP = Promise.all([R.resolveMx(domain).catch(() => []), R.resolveTxt(domain).catch(() => []), R.resolveTxt('_dmarc.' + domain).catch(() => []), R.resolveCaa(domain).catch(() => []),
+    R.resolveTxt('_mta-sts.' + domain).catch(() => []), R.resolveTxt('_smtp._tls.' + domain).catch(() => [])]);
   const webP = a.ip ? Promise.all([
     tlsProbe(a.ip, out.host),
     tlsProbe(a.ip, out.host, { minVersion: 'TLSv1', maxVersion: 'TLSv1.1', ciphers: 'DEFAULT:@SECLEVEL=0' }),
@@ -130,7 +143,7 @@ async function run(domain) {
     get('https', a.ip, out.host, '/.well-known/security.txt', 16384),
   ]) : Promise.resolve(null);
   const [mail, web] = await Promise.all([mailP, webP]);
-  const [mx, txt, dm, caa] = mail;
+  const [mx, txt, dm, caa, sts, rpt] = mail;
   if (!a.ip && !mx.length && !txt.length) return Object.assign(out, { error: 'nxdomain', ms: Date.now() - t0 });
 
   if (web) {
@@ -178,6 +191,12 @@ async function run(domain) {
   const dmarc = dm.map(r => r.join('')).find(r => /^v=DMARC1/i.test(r));
   if (!dmarc) add('dmarc', 'fail', { found: false });
   else { const p = (dmarc.match(/;\s*p\s*=\s*(none|quarantine|reject)/i) || [])[1] || ''; add('dmarc', /^(quarantine|reject)$/i.test(p) ? 'pass' : 'warn', { found: true, policy: p.toLowerCase() }); }
+  // inbound mail transport security: only for domains that receive mail
+  if (mx.length) {
+    const m = mtaStsRecord(sts), r = tlsRptRecord(rpt);
+    add('mta_sts', m.found && m.id ? 'pass' : 'warn', m);
+    add('tls_rpt', r.found && r.rua ? 'pass' : 'warn', r);
+  }
   add('caa', caa.length ? 'pass' : 'warn');
 
   let got = 0, max = 0;
@@ -189,7 +208,7 @@ async function run(domain) {
   return out;
 }
 
-module.exports = { normalize, run, WEIGHTS, GROUP, v4public, v6public };
+module.exports = { normalize, run, WEIGHTS, GROUP, v4public, v6public, mtaStsRecord, tlsRptRecord };
 
 if (require.main === module) {
   const d = normalize(process.argv[2]);

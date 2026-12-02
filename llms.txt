@@ -1,0 +1,19 @@
+# CONTENTUM Check
+
+> Free, passive, outside-in security check of one public domain, built for people and AI agents. Looks only at DNS records, one TLS handshake, the start-page response headers and security.txt. No port scan, no login attempts, no payloads. Refuses private and internal targets. Node core only, zero dependencies, MIT. Owner: Techfunder World AG.
+
+Use it from an agent: run it as an MCP server over stdio (`npx contentum-check --mcp`), or start the A2A agent (`npx contentum-check --serve`, default 127.0.0.1:8787, agent card at /.well-known/agent-card.json), or call the CLI with `--json`. All three return the same result format (schemaVersion 1.x).
+
+## Docs
+
+- [README](https://github.com/techfunder/contentum-check/blob/main/README.md): what it checks, install, config snippets for Claude Desktop, Cursor and generic MCP clients
+- [Agent guide](https://github.com/techfunder/contentum-check/blob/main/docs/agents.md): MCP tools, A2A skills and calls, result format, error handling
+- [AGENTS.md](https://github.com/techfunder/contentum-check/blob/main/AGENTS.md): how to contribute as an agent (run tests, conventions, hard constraints)
+- [Result JSON Schema](https://github.com/techfunder/contentum-check/blob/main/schema/result.v1.schema.json): stable output format, every finding has id, status, severity, explanation, fix
+- [Agent card](https://github.com/techfunder/contentum-check/blob/main/.well-known/agent-card.json): A2A 1.0 card for the local agent
+- [MCP registry manifest](https://github.com/techfunder/contentum-check/blob/main/server.json)
+- [Changelog](https://github.com/techfunder/contentum-check/blob/main/CHANGELOG.md)
+
+## Optional
+
+- [CONTENTUM](https://contentum.com): permission-based deeper scans, written reports and fix tracking (hosted service by Techfunder World AG)

@@ -1,17 +1,62 @@
 {
   "name": "contentum-check",
-  "version": "1.6.0",
-  "description": "Passive external security check of one domain: TLS, security headers, SPF/DMARC/CAA, security.txt. Node core only.",
+  "version": "1.8.0",
+  "mcpName": "io.github.techfunder/contentum-check",
+  "description": "Passive external security check of one domain (TLS, security headers, SPF/DMARC/MTA-STS/CAA, security.txt) for people and AI agents: CLI, MCP server and A2A agent. Node core only.",
   "license": "MIT",
   "bin": {
-    "contentum-check": "bin/contentum-check.js"
+    "contentum-check": "bin/contentum-check.js",
+    "contentum-check-mcp": "bin/contentum-check-mcp.js"
   },
   "main": "src/check.js",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "card": "node scripts/gen-card.js"
   },
   "engines": {
     "node": ">=18"
   },
-  "author": "Techfunder World AG"
+  "author": "Techfunder World AG",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/techfunder/contentum-check.git"
+  },
+  "homepage": "https://github.com/techfunder/contentum-check#readme",
+  "bugs": {
+    "url": "https://github.com/techfunder/contentum-check/issues"
+  },
+  "keywords": [
+    "a2a",
+    "agent2agent",
+    "ai-agents",
+    "caa",
+    "cli",
+    "dmarc",
+    "domain",
+    "llm-tools",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "mta-sts",
+    "scanner",
+    "security",
+    "security-headers",
+    "security.txt",
+    "spf",
+    "tls"
+  ],
+  "files": [
+    "bin/",
+    "src/",
+    "schema/",
+    "docs/",
+    ".well-known/",
+    "README.md",
+    "AGENTS.md",
+    "llms.txt",
+    "server.json",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ]
 }

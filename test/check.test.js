@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Techfunder World AG
 'use strict';
 const test = require('node:test'); const assert = require('node:assert');
-const { normalize, v4public, v6public, WEIGHTS, GROUP } = require('../src/check');
+const { normalize, v4public, v6public, WEIGHTS, GROUP, mtaStsRecord, tlsRptRecord } = require('../src/check');
 test('normalize accepts public names and strips noise', () => {
   assert.strictEqual(normalize('https://www.Example.com/path?x=1'), 'example.com');
   assert.strictEqual(normalize('user@example.org'), 'example.org');
@@ -16,3 +16,16 @@ test('private and special ranges are never contacted', () => {
   for (const ip of ['::1', 'fd00::1', 'fe80::1', '2001:db8::1']) assert.strictEqual(v6public(ip), false, ip);
 });
 test('every weighted check has a group', () => { for (const k of Object.keys(WEIGHTS)) assert.ok(GROUP[k], k); });
+test('MTA-STS record parsing', () => {
+  assert.deepStrictEqual(mtaStsRecord([['v=STSv1; id=20240101T000000']]), { found: true, id: true });
+  assert.deepStrictEqual(mtaStsRecord([['v=STSv1;'], ['other']]), { found: true, id: false });
+  assert.deepStrictEqual(mtaStsRecord([['v=spf1 -all']]), { found: false });
+  assert.deepStrictEqual(mtaStsRecord([]), { found: false });
+  assert.deepStrictEqual(mtaStsRecord([['v=STSv1; id=', 'abc123']]), { found: true, id: true });
+});
+test('TLS-RPT record parsing', () => {
+  assert.deepStrictEqual(tlsRptRecord([['v=TLSRPTv1; rua=mailto:tls@example.org']]), { found: true, rua: true });
+  assert.deepStrictEqual(tlsRptRecord([['v=TLSRPTv1; rua=https://r.example.org/x']]), { found: true, rua: true });
+  assert.deepStrictEqual(tlsRptRecord([['v=TLSRPTv1;']]), { found: true, rua: false });
+  assert.deepStrictEqual(tlsRptRecord(undefined), { found: false });
+});
