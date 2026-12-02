@@ -65,7 +65,7 @@
     {
       "id": "explain-finding",
       "name": "Explain a check",
-      "description": "Explains one check id (meaning, severity, fix, references) without scanning. Input: text \"explain dmarc\" or a data part {\"skill\": \"explain-finding\", \"id\": \"hsts\", \"status\": \"fail\"}",
+      "description": "Explains one check id (meaning, severity, fix, references) without scanning. Input: text \"explain dmarc\" or a data part {\"skill\": \"explain-finding\", \"id\": \"dmarc\", \"status\": \"fail\"}.",
       "tags": [
         "security",
         "remediation",
