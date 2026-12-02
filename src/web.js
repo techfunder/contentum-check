@@ -3,7 +3,8 @@
 'use strict';
 // Web frontend and JSON API for the passive check, Node core only.
 //   GET  <base>/                     the page (web/index.html, style.css, app.js, fonts/anton.woff2)
-//   GET  <base>/api/config           { version, cta } for the page
+//   GET  <base>/api/config           { version, cta, lang, languages } for the page
+//   GET  <base>/i18n/<code>.json     UI strings of one language (web.*, severities, finding titles); unknown code -> 404
 //   POST <base>/api/check            body {"domain":"example.com"} -> the stable result format (schema/result.v1.schema.json)
 //   GET  <base>/api/check?domain=... same, for links and curl
 // Abuse limits (all in memory, all tunable): a request budget per client IP, one fresh scan per domain per cache window
@@ -14,6 +15,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const pkg = require('../package.json');
 const { createChecker, INVALID_DOMAIN } = require('./agent');
 const check = require('./check');
+const i18n = require('./i18n');
 
 const ROOT = path.join(__dirname, '..', 'web');
 const STATIC = {
@@ -45,8 +47,9 @@ function createLimiter(max, windowMs, now) {
 function createWeb(opts) {
   const o = Object.assign({
     basePath: '/', checker: null, cache: 300000, perIp: 10, perIpWindowMs: 600000, trustProxy: false, noindex: false,
-    cta: null, now: Date.now
+    cta: null, now: Date.now, lang: 'en'
   }, opts);
+  const lang = i18n.resolve(o.lang) || 'en';
   const base = ('/' + String(o.basePath || '/').replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '') ; // '' or '/x'
   const checker = o.checker || createChecker({});
   const limiter = createLimiter(o.perIp, o.perIpWindowMs, o.now);
@@ -108,7 +111,13 @@ function createWeb(opts) {
     if (base) { if (p === base) { res.writeHead(301, headers('text/plain', { Location: base + '/' + u.search })); return res.end(); } if (!p.startsWith(base + '/')) return json(res, 404, { error: 'not_found' }); p = p.slice(base.length); }
     const rel = p.replace(/^\/+/, '');
 
-    if (rel === 'api/config' && req.method === 'GET') return json(res, 200, { name: 'CONTENTUM Check', version: pkg.version, cta });
+    if (rel === 'api/config' && req.method === 'GET') return json(res, 200, { name: 'CONTENTUM Check', version: pkg.version, cta, lang, languages: i18n.names() });
+    const lm = /^i18n\/([a-z]{2})\.json$/.exec(rel);
+    if (lm && (req.method === 'GET' || req.method === 'HEAD')) {
+      if (!i18n.LANGS.includes(lm[1])) return json(res, 404, { error: 'not_found' });
+      const b = JSON.stringify(i18n.webCatalog(lm[1]));
+      return send(res, 200, 'application/json; charset=utf-8', req.method === 'HEAD' ? '' : b, { 'Content-Length': Buffer.byteLength(b), 'Cache-Control': 'public, max-age=3600' });
+    }
     if (rel === 'api/check') {
       const ip = clientIp(req);
       if (req.method === 'GET') { runCheck(u.searchParams.get('domain'), ip).then(r => json(res, r.status, r.body, r.headers), () => json(res, 500, { error: 'internal_error' })); return undefined; }

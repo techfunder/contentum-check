@@ -9,6 +9,8 @@ const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : unde
 
 const USAGE = `contentum-check ${pkg.version}
 usage:
+  [--lang CODE]                         language of human-readable output (default en): ${require('../src/i18n').LANGS.join(' ')}
+                                        (CLI text, owner report, web UI; --json stays English)
   contentum-check <domain> [--json]     passive check of one domain you own or may check
   contentum-check --mcp                 MCP server on stdio (tools: check_domain, explain_finding, list_checks)
   contentum-check --serve [--port N] [--host H] [--public-url URL]
@@ -26,6 +28,11 @@ usage:
   Owner contact discovery and outreach drafts are not part of this open source tool. They are a partner service at contentum.com (business@contentum.com).
   contentum-check --version
 No port scan, no login attempts, no payloads. Private and internal targets are refused.`;
+
+const i18n = require('../src/i18n');
+if (flag('--lang') && (!opt('--lang') || !i18n.resolve(opt('--lang')))) { console.error(`unknown language "${opt('--lang') || ''}"; available: ${i18n.LANGS.join(', ')}`); process.exit(2); }
+const lang = i18n.resolve(opt('--lang')) || 'en';
+const t = i18n.translator(lang);
 
 if (flag('--version')) { console.log(pkg.version); process.exit(0); }
 
@@ -45,7 +52,7 @@ if (flag('--mcp')) {
   if (ctaUrl && !/^https:\/\/[^\s]+$/i.test(ctaUrl)) { console.error('invalid --cta-url (https only)'); process.exit(2); }
   require('../src/web').serve({
     host: opt('--host') || '127.0.0.1', port, basePath: opt('--base-path') || '/', trustProxy: flag('--trust-proxy'), noindex: flag('--noindex'),
-    perIp: num('--rate', 10), cache: num('--cache-seconds', 300) * 1000,
+    perIp: num('--rate', 10), lang, cache: num('--cache-seconds', 300) * 1000,
     cta: ctaUrl ? { url: ctaUrl, label: opt('--cta-label'), note: opt('--cta-note') } : null
   }).then(s => {
     console.error(`CONTENTUM Check web UI listening on ${s.url}`);
@@ -65,25 +72,25 @@ if (flag('--mcp')) {
   const { normalize, run } = require('../src/check');
   const { report } = require('../src/findings');
   const json = flag('--json');
-  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack']);
+  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack', '--lang']);
   const input = args.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUE.has(args[i - 1])));
   if (!input || flag('--help')) {
     console.error(USAGE);
     process.exit(input ? 0 : 2);
   }
   const domain = normalize(input);
-  if (!domain) { console.error('not a public domain name'); process.exit(2); }
+  if (!domain) { console.error(t('cli.notpublic')); process.exit(2); }
   if (['--contacts', '--outreach', '--from', '--company', '--reply-to'].some(flag)) { console.error('Owner contact discovery and outreach drafts moved to the Contentum partner service on contentum.com (apply via business@contentum.com). This tool keeps the check, --report and --pack.'); process.exit(2); }
   const modes = ['--report', '--pack'].filter(flag);
   if (modes.length > 1) { console.error(`choose one of ${modes.join(', ')}`); process.exit(2); }
   for (const n of VALUE) if (flag(n) && (!opt(n) || opt(n).startsWith('--'))) { console.error(`${n} needs a value`); process.exit(2); }
   if (flag('--report') && !['md', 'html'].includes(opt('--report'))) { console.error('--report takes md or html'); process.exit(2); }
   if (flag('--out') && !modes.length) { console.error('--out needs --report'); process.exit(2); }
-  const wopts = { brand: opt('--brand'), author: opt('--author'), contact: opt('--contact') };
+  const wopts = { brand: opt('--brand'), author: opt('--author'), contact: opt('--contact'), lang };
   const fs = require('fs');
   const emit = (text) => {                      // stdout, or a new file given with --out (never overwrites)
     if (!opt('--out')) return process.stdout.write(text.endsWith('\n') ? text : text + '\n');
-    try { fs.writeFileSync(opt('--out'), text.endsWith('\n') ? text : text + '\n', { flag: 'wx' }); console.error('written: ' + opt('--out')); }
+    try { fs.writeFileSync(opt('--out'), text.endsWith('\n') ? text : text + '\n', { flag: 'wx' }); console.error(t('cli.written', { path: opt('--out') })); }
     catch (e) { console.error('error: ' + (e.code === 'EEXIST' ? `${opt('--out')} exists; refusing to overwrite` : e.message)); process.exit(3); }
   };
   const exitOf = (r) => { process.exitCode = r.findings.some((f) => f.status === 'fail') ? 1 : 0; };
@@ -92,7 +99,7 @@ if (flag('--mcp')) {
     const pack = require('../src/pack');
     pack.build(domain, wopts).then((b) => {
       const written = pack.write(opt('--pack'), b.files);
-      console.log(`${domain}: ${b.report.status}${b.report.grade ? ', grade ' + b.report.grade : ''}. Wrote:`);
+      console.log(t('cli.wrote', { domain, result: `${b.report.status}${b.report.grade ? `, ${t('cli.grade')} ${b.report.grade}` : ''}` }));
       written.forEach((p) => console.log('  ' + p));
       exitOf(b.report);
     }).catch((e) => { console.error('error:', e.message); process.exit(3); });
@@ -101,10 +108,10 @@ if (flag('--mcp')) {
       const r = report(raw);
       if (flag('--report')) { emit(require('../src/ownerreport').ownerReport(r, Object.assign({ format: opt('--report') }, wopts))); return exitOf(r); }
       if (json) { console.log(JSON.stringify(r, null, 2)); process.exitCode = r.findings.some((f) => f.status === 'fail') ? 1 : 0; return; }
-      if (r.error) return console.log(`${r.domain}: ${r.status}. ${r.error.message}`);
-      console.log(`${r.domain}  score ${r.score}/100  grade ${r.grade}  (${r.durationMs} ms)`);
+      if (r.error) return console.log(`${r.domain}: ${r.status}. ${lang === 'en' ? r.error.message : t('err.' + (r.error.code === 'blocked' || r.error.code === 'nxdomain' ? r.error.code : 'error'))}`);
+      console.log(`${r.domain}  ${t('cli.score')} ${r.score}/100  ${t('cli.grade')} ${r.grade}  (${r.durationMs} ms)`);
       for (const f of r.findings) console.log(`  ${f.status.toUpperCase().padEnd(4)} ${f.severity.padEnd(8)} ${f.group.padEnd(7)} ${f.id}`);
-      console.log('\nUse --json for explanations and fix hints, --report for an owner report. Hosted deep scans at contentum.com');
+      console.log('\n' + t('cli.hint'));
       process.exitCode = r.findings.some((f) => f.status === 'fail') ? 1 : 0;
     }).catch((e) => { console.error('error:', e.message); process.exit(3); });
   }

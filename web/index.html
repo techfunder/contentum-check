@@ -14,61 +14,63 @@
   <div class="brand"><span class="wm">CONTENTUM<i>.</i></span><span class="tag">Check</span></div>
   <nav aria-label="Project links">
     <a href="https://github.com/techfunder/contentum-check" rel="noopener">GitHub</a>
-    <a href="https://github.com/techfunder/contentum-check/blob/main/docs/agents.md" rel="noopener">For agents</a>
-    <a href="https://github.com/techfunder/contentum-check#readme" rel="noopener">Docs</a>
+    <a href="https://github.com/techfunder/contentum-check/blob/main/docs/agents.md" rel="noopener" data-i18n="web.nav.agents">For agents</a>
+    <a href="https://github.com/techfunder/contentum-check#readme" rel="noopener" data-i18n="web.nav.docs">Docs</a>
+    <label class="sr" for="lang" data-i18n="web.lang">Language</label><select id="lang" class="lang" hidden></select>
     <span class="ver" id="ver"></span>
   </nav>
 </header>
 
 <main>
   <section id="intro" class="intro">
-    <p class="kicker">Free · passive · no sign-up</p>
-    <h1>How does your domain look from outside?</h1>
-    <p class="lede">Enter a domain. Get a grade, and for every open point a plain-English fix. TLS, security headers, SPF, DMARC, MTA-STS and CAA, read from the outside in a few seconds.</p>
+    <p class="kicker" data-i18n="web.kicker">Free · passive · no sign-up</p>
+    <h1 data-i18n="web.h1">How does your domain look from outside?</h1>
+    <p class="lede" data-i18n="web.lede">Enter a domain. Get a grade, and for every open point a plain-English fix. TLS, security headers, SPF, DMARC, MTA-STS and CAA, read from the outside in a few seconds.</p>
     <form id="form" class="form" novalidate>
-      <label class="sr" for="domain">Domain</label>
+      <label class="sr" for="domain" data-i18n="web.domain">Domain</label>
       <div class="row">
         <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="example.com" maxlength="253">
-        <button id="go" type="submit">Check domain</button>
+        <button id="go" type="submit" data-i18n="web.check">Check domain</button>
       </div>
-      <p class="note" id="note">Only what every visitor and mail server already sees: DNS records, one TLS handshake, response headers. No port scan, no login attempts. Check domains you own or may check.</p>
+      <p class="note" id="note" data-i18n="web.note">Only what every visitor and mail server already sees: DNS records, one TLS handshake, response headers. No port scan, no login attempts. Check domains you own or may check.</p>
       <p class="error" id="error" role="alert" hidden></p>
+      <p class="note" id="entext" data-i18n="web.entext" hidden></p>
     </form>
   </section>
 
   <section id="result" class="result" hidden aria-live="polite">
     <div class="rhead">
-      <div class="rdomain"><span class="label">Result for</span><span class="dom" id="r-domain"></span></div>
-      <button type="button" class="ghost" id="again">Check another domain</button>
+      <div class="rdomain"><span class="label" data-i18n="web.resultfor">Result for</span><span class="dom" id="r-domain"></span></div>
+      <button type="button" class="ghost" id="again" data-i18n="web.again">Check another domain</button>
     </div>
     <div class="rbody">
       <aside class="grade">
-        <span class="label">Grade</span>
+        <span class="label" data-i18n="web.grade">Grade</span>
         <span class="letter" id="r-grade"></span>
         <span class="score"><b id="r-score"></b> / 100</span>
         <dl class="counts">
-          <div class="c-fail"><dt>Fail</dt><dd id="n-fail">0</dd></div>
-          <div class="c-warn"><dt>Warn</dt><dd id="n-warn">0</dd></div>
-          <div class="c-pass"><dt>Pass</dt><dd id="n-pass">0</dd></div>
+          <div class="c-fail"><dt data-i18n="web.fail">Fail</dt><dd id="n-fail">0</dd></div>
+          <div class="c-warn"><dt data-i18n="web.warn">Warn</dt><dd id="n-warn">0</dd></div>
+          <div class="c-pass"><dt data-i18n="web.pass">Pass</dt><dd id="n-pass">0</dd></div>
         </dl>
         <p class="meta" id="r-meta"></p>
-        <button type="button" class="linkbtn" id="copy">Copy result as JSON</button>
+        <button type="button" class="linkbtn" id="copy" data-i18n="web.copy">Copy result as JSON</button>
       </aside>
       <div class="findings" id="findings"></div>
     </div>
     <section class="cta" id="cta">
       <div>
-        <h2>Open points on this domain?</h2>
-        <p id="cta-text">This check sees one request from outside. A permission-based scan covers every host, subdomain and service, and comes with a fix plan.</p>
+        <h2 data-i18n="web.cta.h">Open points on this domain?</h2>
+        <p id="cta-text" data-i18n="web.cta.text">This check sees one request from outside. A permission-based scan covers every host, subdomain and service, and comes with a fix plan.</p>
       </div>
-      <a class="btn" id="cta-link" href="https://contentum.com" rel="noopener">Talk to a specialist</a>
+      <a class="btn" id="cta-link" href="https://contentum.com" rel="noopener" data-i18n="web.cta.link">Talk to a specialist</a>
     </section>
   </section>
 </main>
 
 <footer class="foot">
   <ul class="groups"><li>TLS <span>4</span></li><li>Headers <span>7</span></li><li>Mail <span>4</span></li><li>Org <span>2</span></li></ul>
-  <p>Run it yourself: <code>npx contentum-check example.com</code> · MIT · Techfunder World AG</p>
+  <p><span data-i18n="web.runit">Run it yourself:</span> <code>npx contentum-check example.com</code> · MIT · Techfunder World AG</p>
 </footer>
 <script src="app.js"></script>
 </body>

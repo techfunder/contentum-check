@@ -26,6 +26,8 @@ a { color: inherit; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--ink); }
 .ver { font: 12px var(--mono); color: var(--ink); }
+.lang { font: 12px var(--mono); color: var(--ink); background: transparent; border: 1px solid var(--muted); border-radius: 4px; padding: 2px 4px; }
+.lang option { color: #000; }
 
 main { flex: 1; display: flex; flex-direction: column; }
 .intro { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 48px var(--pad); gap: 24px; }
@@ -75,10 +77,10 @@ button { font-family: var(--sans); cursor: pointer; }
 .f .ti small { font: 12px var(--mono); color: var(--muted); text-transform: uppercase; }
 .f .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 22px; color: var(--muted); }
 .f.fail { padding: 20px 0; } .f.fail .tx { color: var(--text); }
-.f .fixline { margin-top: 12px; padding-left: 14px; border-left: 2px solid var(--signal-deep); color: var(--muted); overflow-wrap: anywhere; }
-.f.warn .fixline { border-left-color: var(--warn); }
+.f .fixline { margin-top: 12px; padding-inline-start: 14px; border-inline-start: 2px solid var(--signal-deep); color: var(--muted); overflow-wrap: anywhere; }
+.f.warn .fixline { border-inline-start-color: var(--warn); }
 .f code { font: 13px var(--mono); color: var(--ink); }
-.f .tg { width: 64px; flex-shrink: 0; text-align: right; }
+.f .tg { width: 64px; flex-shrink: 0; text-align: end; }
 .f .tg button { padding: 0; font-size: 14px; line-height: 22px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 .cta { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 56px var(--pad); background: var(--ink); }
@@ -103,7 +105,7 @@ button { font-family: var(--sans); cursor: pointer; }
   .score { margin: 0; font-size: 24px; } .counts { grid-column: 1 / -1; flex-direction: row; gap: 24px; }
   .counts div { gap: 8px; } .meta, .linkbtn { grid-column: 1 / -1; }
   .f { flex-wrap: wrap; gap: 8px 16px; } .f .ti { width: calc(100% - 64px); } .f .tx { flex-basis: 100%; }
-  .f .tg { margin-left: auto; width: auto; }
+  .f .tg { margin-inline-start: auto; width: auto; }
   .cta { flex-direction: column; align-items: flex-start; }
   .foot { flex-direction: column; align-items: flex-start; }
 }
