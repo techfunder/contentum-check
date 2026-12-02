@@ -8,11 +8,45 @@
 [![node >=18](https://img.shields.io/badge/node-%3E%3D18-0a0a0b.svg)](package.json)
 [![dependencies: 0](https://img.shields.io/badge/dependencies-0-0b7a4b.svg)](package.json)
 
-**Free, passive security check of one domain, for people and AI agents.** TLS, security headers, SPF, DMARC, MTA-STS, CAA and `security.txt`: a grade and a plain-English fix for every open point.
+## Find the security gaps. Help the owner fix them. Get paid.
 
-**[Live demo](https://contentum.com/check-demo/)** · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
+**Start and run your own security services business with an open-source toolkit.** Scan a domain from the outside, turn what you find into a report the owner understands, see who to tell, open the conversation with an honest offer of help, and prove the fix with a rescan. For freelancers, MSPs and agencies. Passive checks only, no exploitation, MIT, zero dependencies.
+
+**Every business has gaps like these, and almost none of their owners know.** A missing DMARC record lets anyone send invoices in their name. An expired certificate takes the shop offline. A forgotten header leaves the checkout open to script injection. They are not experts, so nobody tells them; and you, as a security freelancer or MSP, rarely have a respectable reason to start the conversation. Cold outreach with nothing concrete is noise. Fear-selling is worse.
+
+**We built this for the first conversation.** CONTENTUM Check is a passive, outside-in check that looks only at what every visitor and mail server already sees. It is built by Techfunder World AG and ships with the part most scanners skip: the owner side. Plain-English reports with the worst case and the kind of money at risk, public contact discovery, and a first-message draft in a responsible-disclosure tone.
+
+**Scan, reach, fix.** Three steps, one command each:
+
+```bash
+npx github:techfunder/contentum-check <domain> --pack ./acme-report   # 1. scan: grade, owner report (md + html), contacts, outreach draft
+# 2. reach: read the draft, edit it, and send it yourself to the published security contact
+npx github:techfunder/contentum-check <domain>                        # 3. fix: after the owner changes DNS or headers, rescan to confirm
+```
+
+**Start now:** run it on your own domain first, then read [the owner workflow](docs/owner-workflow.md). Nothing is ever sent for you.
+
+**If you wait,** the outreach stays a cold email with nothing in it, and the owners stay exposed until an attacker is the first to tell them. **If you use it,** you start every conversation with something true and useful, and a short path from "yes, please help" to a recurring engagement and a domain that is measurably safer.
+
+**[Live demo](https://contentum.com/check-demo/)** · [Owner workflow](docs/owner-workflow.md) · [Roadmap](ROADMAP.md) · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
 
 ![CONTENTUM Check web UI showing grade C for example.com with three failing checks and their fixes](docs/screenshot.png)
+
+## Owner workflow
+
+Everything below is passive and nothing is sent for you. Details, rules and examples: [`docs/owner-workflow.md`](docs/owner-workflow.md).
+
+| Step | Command | You get |
+|---|---|---|
+| Scan | `contentum-check <domain>` | grade A to E and a plain-English fix for every open point |
+| Report | `contentum-check <domain> --report html --out report.html` | an owner-facing report: what we found, why it matters, worst case, possible cash impact, then the technical details (`--report md` for Markdown) |
+| Find the owner | `contentum-check <domain> --contacts` | contacts the owner published (`security.txt`, RDAP when public, DMARC report addresses, SOA), each with its source and a confidence label; never guessed beyond the RFC 2142 `security@` convention, which is marked unverified |
+| First message | `contentum-check <domain> --outreach --from "Your Name" --company "Your Practice" --reply-to you@example.org` | a short draft offering free external help for the first 30 days, "reply yes", opt-out included; `DRAFT, NOT SENT` |
+| Everything | `contentum-check <domain> --pack DIR` | `result.json`, `report.md`, `report.html`, `contacts.json`, `outreach-draft.txt` (never overwrites existing files) |
+
+Samples built from a real scan of contentum.com (our own domain): [`docs/samples/`](docs/samples/).
+
+Ground rules: check domains you own, manage, or have a legitimate reason to look at from the outside; send one message, not a sequence; stop when the answer is no; never publish what you found; follow the rules for unsolicited business e-mail where you and the recipient are.
 
 ## Quick start
 
@@ -73,8 +107,8 @@ Tagged releases are published to `ghcr.io/techfunder/contentum-check`.
 
 ## About
 
-A passive, outside-in security check of one domain, for people and AI agents: CLI, MCP server and A2A agent. It looks only at what every visitor and every mail server already sees:
-DNS records, one TLS handshake, the response headers of the start page, and `security.txt`.
+A passive, outside-in security check of one domain, for people, businesses and AI agents: CLI, web UI, MCP server and A2A agent, plus the owner workflow above. It looks only at what every visitor and every mail server already sees:
+DNS records, one TLS handshake, the response headers of the start page, and `security.txt`. The contact discovery adds one public RDAP lookup at the registry of the domain's TLD (not at the domain itself).
 
 No port scan. No login attempts. No payloads. No exploitation. Node core only, zero dependencies.
 

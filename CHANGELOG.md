@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0
+- Owner workflow: from a scan to helping the owner. Passive only, nothing is ever sent.
+- `--report md|html` (`--out FILE`, `--brand`, `--author`, `--contact`): owner-facing report with the plain-English summary first (what we found, why it matters, worst case, possible cash impact, what to do), then fix plan and technical details. HTML is self-contained, no script, no external requests, all remote-side values escaped. The cash impact names the kind of money at risk and never states an amount.
+- `--contacts [--json]`: owner contact discovery from public sources, each with source and confidence: `security.txt` contacts, RDAP registrant, technical or administrative e-mail when the registry publishes it (registrar abuse contacts are never listed), DMARC `rua`/`ruf` addresses (third-party processors are labelled), SOA administrator, and the unverified RFC 2142 `security@` candidate for domains that receive mail. Never probes, never guesses beyond that candidate, never collects telephone numbers. Adds one RDAP lookup at the TLD registry (IANA bootstrap, TLS verified).
+- `--outreach [--from --company --reply-to]`: a short first-message draft (what was looked at, up to three findings in plain words, free external help for the first 30 days, reply "yes", easy "no"). Marked `DRAFT, NOT SENT`; there is no sending code. Warns about placeholders, inferred recipients and findings that are too minor to justify a message.
+- `--pack DIR`: `result.json`, `report.md`, `report.html`, `contacts.json` and `outreach-draft.txt` in one run. Refuses to overwrite existing files.
+- New docs: `docs/owner-workflow.md`, `ROADMAP.md`, samples built from a real scan of contentum.com in `docs/samples/`. README repositioned around the loop scan, find, reach, fix, get paid.
+- Internal: `src/ownerreport.js`, `src/impact.js`, `src/contacts.js`, `src/outreach.js`, `src/pack.js`; `check.js` exports `addr` and `get`. 32 new tests (89 in total), no dependencies.
+
 ## 1.9.0
 - Web frontend: `contentum-check --web` serves a single-page UI and a JSON API (`POST /api/check`, `GET /api/check?domain=`, `GET /api/config`) on 127.0.0.1:8788. Grade, per-check rows with plain-English fixes, a link to deeper scans. No external requests, strict CSP, vanilla JS.
 - Abuse limits for public hosting: per-IP budget (`--rate`, default 10 per 10 minutes), per-domain result cache (`--cache-seconds`, default 300) so a hosted instance cannot be used to hammer a third party, concurrency cap and timeout. `--base-path`, `--trust-proxy`, `--noindex`, `--cta-url/--cta-label/--cta-note` for hosting behind a reverse proxy.

@@ -4,7 +4,12 @@
 
 Use it from an agent: run it as an MCP server over stdio (`npx contentum-check --mcp`), or start the A2A agent (`npx contentum-check --serve`, default 127.0.0.1:8787, agent card at /.well-known/agent-card.json), or call the CLI with `--json`. All three return the same result format (schemaVersion 1.x).
 
+Owner workflow (CLI): `--report md|html` owner report, `--contacts` public owner contacts, `--outreach` first-message draft, `--pack DIR` all of it. Passive, nothing is sent.
+
 ## Docs
+
+- [Owner workflow](https://github.com/techfunder/contentum-check/blob/main/docs/owner-workflow.md): scan, report, contacts, outreach draft, ground rules
+- [Roadmap](https://github.com/techfunder/contentum-check/blob/main/ROADMAP.md)
 
 - [README](https://github.com/techfunder/contentum-check/blob/main/README.md): what it checks, install, config snippets for Claude Desktop, Cursor and generic MCP clients
 - [Agent guide](https://github.com/techfunder/contentum-check/blob/main/docs/agents.md): MCP tools, A2A skills and calls, result format, error handling
