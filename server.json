@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.techfunder/contentum-check",
+  "title": "CONTENTUM Check",
+  "description": "Passive security check of one public domain: TLS, headers, SPF/DMARC, MTA-STS. Zero dependencies.",
+  "repository": {
+    "url": "https://github.com/techfunder/contentum-check",
+    "source": "github"
+  },
+  "websiteUrl": "https://contentum.com",
+  "version": "1.8.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "contentum-check",
+      "version": "1.8.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--mcp"
+        }
+      ]
+    }
+  ]
+}

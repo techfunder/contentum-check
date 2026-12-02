@@ -1,0 +1,10 @@
+# Smithery registry manifest. The server needs no configuration and no secrets.
+# It starts from this repository, so it does not depend on the npm package.
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'node', args: ['bin/contentum-check.js', '--mcp'], env: {} })
+  exampleConfig: {}
