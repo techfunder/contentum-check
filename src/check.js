@@ -208,7 +208,7 @@ async function run(domain) {
   return out;
 }
 
-module.exports = { normalize, run, WEIGHTS, GROUP, v4public, v6public, mtaStsRecord, tlsRptRecord };
+module.exports = { normalize, run, WEIGHTS, GROUP, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get };
 
 if (require.main === module) {
   const d = normalize(process.argv[2]);

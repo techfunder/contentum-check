@@ -25,6 +25,9 @@ Layout:
 |---|---|
 | `src/check.js` | the passive checks, `run(domain)` returns raw checks |
 | `src/findings.js` | finding catalog (title, severity, explanation, fix, references) and `report()` for the stable format |
+| `src/ownerreport.js`, `src/impact.js` | owner report (md, html) and the business impact text of every finding |
+| `src/contacts.js` | owner contact discovery from public sources (security.txt, RDAP, DMARC, SOA) |
+| `src/outreach.js`, `src/pack.js` | first-message draft (never sends) and the one-command pack |
 | `src/agent.js` | shared entry for agent interfaces: validation, concurrency limit, timeout |
 | `src/mcp.js` | MCP server (stdio, JSON-RPC 2.0, hand-rolled) |
 | `src/a2a.js` | A2A agent card and HTTP server |
