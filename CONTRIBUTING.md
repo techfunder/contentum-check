@@ -4,7 +4,7 @@ Thanks for helping. This is a small, passive, zero-dependency tool; the rules be
 
 ## Ground rules
 - Passive only: DNS records, one TLS handshake, the start-page headers, `security.txt`. No port scans, no login attempts, no payloads. A check that needs more belongs in a permission-based scan, not here.
-- Owner workflow (`--report`, `--contacts`, `--outreach`, `--pack`): public sources only (the one extra request is RDAP at the TLD registry), no telephone numbers, no guessed addresses beyond the RFC 2142 candidate, and no code that sends mail. A draft is always a draft for a human to send.
+- Owner workflow (`--report`, `--pack`): no code that sends mail. Contact discovery and outreach drafts are not in this repository (partner service at contentum.com); please do not add them back.
 - Node core only. No runtime or dev dependencies (a test enforces it).
 - Every finding has an id, a severity, a plain-English explanation and a fix.
 - Never weaken the refusal of private, loopback and internal targets.

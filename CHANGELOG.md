@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0
+- Owner contact discovery and outreach drafts moved to the Contentum partner service on contentum.com (a personal key per partner; apply via business@contentum.com). This open source tool keeps the check, `--report`, `--pack`, MCP, A2A and the web UI.
+- Removed: `--contacts`, `--outreach` and the options `--from`, `--company`, `--reply-to`, with `src/contacts.js`, `src/outreach.js`, their tests and the outreach sample. Using the removed flags now exits with code 2 and a message that names the partner service.
+- `--pack DIR` writes `result.json`, `report.md` and `report.html` (no `contacts.json`, no `outreach-draft.txt`).
+- Docs, README, ROADMAP, llms.txt and AGENTS.md updated. 1.10.0 stays available in the git history and on npm/GitHub for anyone who needs the old behaviour.
+
 ## 1.10.0
 - Owner workflow: from a scan to helping the owner. Passive only, nothing is ever sent.
 - `--report md|html` (`--out FILE`, `--brand`, `--author`, `--contact`): owner-facing report with the plain-English summary first (what we found, why it matters, worst case, possible cash impact, what to do), then fix plan and technical details. HTML is self-contained, no script, no external requests, all remote-side values escaped. The cash impact names the kind of money at risk and never states an amount.
