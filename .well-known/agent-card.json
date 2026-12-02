@@ -17,7 +17,7 @@
     "organization": "Techfunder World AG",
     "url": "https://contentum.com"
   },
-  "version": "1.8.0",
+  "version": "1.9.0",
   "documentationUrl": "https://github.com/techfunder/contentum-check/blob/main/docs/agents.md",
   "capabilities": {
     "streaming": false,
@@ -65,7 +65,7 @@
     {
       "id": "explain-finding",
       "name": "Explain a check",
-      "description": "Explains one check id (meaning, severity, fix, references) without scanning. Input: text \"explain dmarc\" or a data part {\"skill\": \"explain-finding\", \"id\": \"dmarc\", \"status\": \"fail\"}.",
+      "description": "Explains one check id (meaning, severity, fix, references) without scanning. Input: text \"explain dmarc\" or a data part {\"skill\": \"explain-finding\", \"id\": \"hsts\", \"status\": \"fail\"}",
       "tags": [
         "security",
         "remediation",

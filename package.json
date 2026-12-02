@@ -1,6 +1,6 @@
 {
   "name": "contentum-check",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "mcpName": "io.github.techfunder/contentum-check",
   "description": "Passive external security check of one domain (TLS, security headers, SPF/DMARC/MTA-STS/CAA, security.txt) for people and AI agents: CLI, MCP server and A2A agent. Node core only.",
   "license": "MIT",
@@ -30,9 +30,11 @@
     "agent2agent",
     "ai-agents",
     "caa",
+    "ci",
     "cli",
     "dmarc",
     "domain",
+    "github-action",
     "llm-tools",
     "mcp",
     "mcp-server",
@@ -43,12 +45,14 @@
     "security-headers",
     "security.txt",
     "spf",
-    "tls"
+    "tls",
+    "web-ui"
   ],
   "files": [
     "bin/",
     "src/",
     "schema/",
+    "web/",
     "docs/",
     ".well-known/",
     "README.md",

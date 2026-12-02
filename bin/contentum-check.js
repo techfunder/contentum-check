@@ -13,6 +13,9 @@ usage:
   contentum-check --mcp                 MCP server on stdio (tools: check_domain, explain_finding, list_checks)
   contentum-check --serve [--port N] [--host H] [--public-url URL]
                                         A2A agent on HTTP (default 127.0.0.1:8787), agent card at /.well-known/agent-card.json
+  contentum-check --web [--port N] [--host H] [--base-path /x] [--trust-proxy] [--noindex]
+                        [--cta-url URL --cta-label TEXT --cta-note TEXT] [--rate N] [--cache-seconds N]
+                                        web frontend + JSON API (default 127.0.0.1:8788), with rate limiting
   contentum-check --schema              print the JSON Schema of the --json output
   contentum-check --version
 No port scan, no login attempts, no payloads. Private and internal targets are refused.`;
@@ -27,6 +30,20 @@ if (flag('--schema')) {
 if (flag('--mcp')) {
   // stdout is the protocol channel: nothing else may be printed to it
   require('../src/mcp').serveStdio(process.stdin, process.stdout).then(() => process.exit(0));
+} else if (flag('--web')) {
+  const port = opt('--port') === undefined ? 8788 : Number(opt('--port'));
+  if (!Number.isInteger(port) || port < 0 || port > 65535) { console.error('invalid --port'); process.exit(2); }
+  const num = (n, d) => { const v = opt(n); if (v === undefined) return d; const x = Number(v); if (!(x >= 0)) { console.error('invalid ' + n); process.exit(2); } return x; };
+  const ctaUrl = opt('--cta-url');
+  if (ctaUrl && !/^https:\/\/[^\s]+$/i.test(ctaUrl)) { console.error('invalid --cta-url (https only)'); process.exit(2); }
+  require('../src/web').serve({
+    host: opt('--host') || '127.0.0.1', port, basePath: opt('--base-path') || '/', trustProxy: flag('--trust-proxy'), noindex: flag('--noindex'),
+    perIp: num('--rate', 10), cache: num('--cache-seconds', 300) * 1000,
+    cta: ctaUrl ? { url: ctaUrl, label: opt('--cta-label'), note: opt('--cta-note') } : null
+  }).then(s => {
+    console.error(`CONTENTUM Check web UI listening on ${s.url}`);
+    if (!s.loopback) console.error('warning: bound to a non-loopback address; anyone who can reach it can run checks (rate limited per IP). Put it behind a reverse proxy and pass --trust-proxy only if one really sets X-Forwarded-For.');
+  }).catch(e => { console.error('error:', e.message); process.exit(3); });
 } else if (flag('--serve')) {
   const port = opt('--port') === undefined ? 8787 : Number(opt('--port'));
   if (!Number.isInteger(port) || port < 0 || port > 65535) { console.error('invalid --port'); process.exit(2); }
