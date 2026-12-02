@@ -1,5 +1,8 @@
 # CONTENTUM Check
 
+[![Contentum Check MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/techfunder/contentum-check/badges/score.svg)](https://glama.ai/mcp/servers/techfunder/contentum-check)
+
+
 [![test](https://github.com/techfunder/contentum-check/actions/workflows/test.yml/badge.svg)](https://github.com/techfunder/contentum-check/actions/workflows/test.yml)
 
 A passive, outside-in security check of one domain, for people and AI agents: CLI, MCP server and A2A agent. It looks only at what every visitor and every mail server already sees:
