@@ -4,6 +4,74 @@
 
 
 [![test](https://github.com/techfunder/contentum-check/actions/workflows/test.yml/badge.svg)](https://github.com/techfunder/contentum-check/actions/workflows/test.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-0a0a0b.svg)](LICENSE)
+[![node >=18](https://img.shields.io/badge/node-%3E%3D18-0a0a0b.svg)](package.json)
+[![dependencies: 0](https://img.shields.io/badge/dependencies-0-0b7a4b.svg)](package.json)
+
+**Free, passive security check of one domain, for people and AI agents.** TLS, security headers, SPF, DMARC, MTA-STS, CAA and `security.txt`: a grade and a plain-English fix for every open point.
+
+**[Live demo](https://contentum.com/check-demo/)** · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
+
+![CONTENTUM Check web UI showing grade C for example.com with three failing checks and their fixes](docs/screenshot.png)
+
+## Quick start
+
+```bash
+npx github:techfunder/contentum-check example.com
+```
+
+No install, no dependencies, Node 18 or newer. Add `--json` for the full result ([schema](schema/result.v1.schema.json)). Once the package is on npm this becomes `npx contentum-check example.com`.
+
+## Web UI
+
+```bash
+npx github:techfunder/contentum-check --web          # http://127.0.0.1:8788/
+```
+
+The page and a JSON API (`POST /api/check` with `{"domain":"example.com"}`, `GET /api/check?domain=`) come from the same process. Rate limited per IP (`--rate`, default 10 per 10 minutes), results cached per domain (`--cache-seconds`, default 300), strict CSP, no external requests. To host it behind a reverse proxy use `--host`, `--base-path /check`, `--trust-proxy` (only if the proxy sets `X-Forwarded-For`) and `--noindex`.
+
+## Use with Claude, Cursor and n8n
+
+**Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "contentum-check": { "command": "npx", "args": ["-y", "github:techfunder/contentum-check", "--mcp"] }
+  }
+}
+```
+
+**Claude Code:** `claude mcp add contentum-check -- npx -y github:techfunder/contentum-check --mcp`
+
+**n8n:** run the web UI/API on your own host (`--web`, or the Docker image below) and add an HTTP Request node: method `POST`, URL `http://<your-host>:8788/api/check`, body type JSON, body `{"domain": "{{ $json.domain }}"}`. The response is the result format; branch on `grade` or `summary.fail`. Do not point automation at a shared demo instance.
+
+## GitHub Action
+
+Fail a workflow when your domain's grade drops:
+
+```yaml
+- uses: techfunder/contentum-check@main
+  with:
+    domain: example.com
+    min-grade: B          # A to E, default C
+    fail-on-fail: false   # also fail on any single failing check
+```
+
+Outputs: `grade`, `score`, `failures`, `warnings`, `passed`, `report-file`. A job summary lists every open finding with its fix. A check that could not run (blocked, NXDOMAIN, error) fails the step.
+
+## Docker
+
+```bash
+docker build -t contentum-check .
+docker run --rm -p 8788:8788 contentum-check --web --host 0.0.0.0   # web UI
+docker run --rm -i contentum-check --mcp                            # MCP over stdio (default)
+docker run --rm contentum-check example.com --json                  # CLI
+```
+
+Tagged releases are published to `ghcr.io/techfunder/contentum-check`.
+
+## About
 
 A passive, outside-in security check of one domain, for people and AI agents: CLI, MCP server and A2A agent. It looks only at what every visitor and every mail server already sees:
 DNS records, one TLS handshake, the response headers of the start page, and `security.txt`.

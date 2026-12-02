@@ -1,0 +1,55 @@
+name: CONTENTUM Check
+description: Passive external security check of one domain (TLS, security headers, SPF, DMARC, MTA-STS, CAA, security.txt). Fails the job below a minimum grade.
+author: Techfunder World AG
+branding:
+  icon: shield
+  color: red
+inputs:
+  domain:
+    description: Public domain to check, for example example.com. Check only domains you own or may check.
+    required: true
+  min-grade:
+    description: Lowest acceptable grade, one of A, B, C, D, E. The step fails when the grade is lower.
+    required: false
+    default: C
+  fail-on-fail:
+    description: Also fail when any single check has status fail, whatever the grade.
+    required: false
+    default: 'false'
+  report-file:
+    description: Where to write the full JSON result (schema/result.v1.schema.json).
+    required: false
+    default: contentum-check-report.json
+outputs:
+  grade:
+    description: Grade A to E, empty when the check did not complete.
+    value: ${{ steps.check.outputs.grade }}
+  score:
+    description: Score 0 to 100, empty when the check did not complete.
+    value: ${{ steps.check.outputs.score }}
+  failures:
+    description: Number of checks with status fail.
+    value: ${{ steps.check.outputs.failures }}
+  warnings:
+    description: Number of checks with status warn.
+    value: ${{ steps.check.outputs.warnings }}
+  passed:
+    description: "true when the grade met min-grade."
+    value: ${{ steps.check.outputs.passed }}
+  report-file:
+    description: Path of the JSON result file.
+    value: ${{ steps.check.outputs.report-file }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - id: check
+      shell: bash
+      env:
+        INPUT_DOMAIN: ${{ inputs.domain }}
+        INPUT_MIN-GRADE: ${{ inputs.min-grade }}
+        INPUT_FAIL-ON-FAIL: ${{ inputs.fail-on-fail }}
+        INPUT_REPORT-FILE: ${{ inputs.report-file }}
+      run: node "$GITHUB_ACTION_PATH/scripts/action.js"
