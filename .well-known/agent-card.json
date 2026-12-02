@@ -1,0 +1,88 @@
+{
+  "name": "CONTENTUM Check",
+  "description": "Passive, outside-in security check of one public domain: TLS certificate and protocol, security headers, SPF, DMARC, MTA-STS, TLS-RPT, CAA and security.txt. Returns a score, a grade and findings with severity, plain-English explanation and fix hint in a stable JSON schema. No port scan, no login attempts, no payloads; private and internal targets are refused.",
+  "supportedInterfaces": [
+    {
+      "url": "http://127.0.0.1:8787/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "http://127.0.0.1:8787/a2a/v1",
+      "protocolBinding": "HTTP+JSON",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "Techfunder World AG",
+    "url": "https://contentum.com"
+  },
+  "version": "1.8.0",
+  "documentationUrl": "https://github.com/techfunder/contentum-check/blob/main/docs/agents.md",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "check-domain",
+      "name": "Check a domain",
+      "description": "Runs the passive security check against one public domain you own or may check and returns the result in the stable schema (schemaVersion 1.x). Input: a domain in a text part (\"check example.com\") or a data part {\"domain\": \"example.com\"}.",
+      "tags": [
+        "security",
+        "domain",
+        "tls",
+        "dns",
+        "email-security",
+        "dmarc",
+        "spf",
+        "headers",
+        "passive",
+        "audit"
+      ],
+      "examples": [
+        "check example.com",
+        "{\"domain\": \"example.com\"}"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
+      "id": "explain-finding",
+      "name": "Explain a check",
+      "description": "Explains one check id (meaning, severity, fix, references) without scanning. Input: text \"explain dmarc\" or a data part {\"skill\": \"explain-finding\", \"id\": \"dmarc\", \"status\": \"fail\"}.",
+      "tags": [
+        "security",
+        "remediation",
+        "explanation"
+      ],
+      "examples": [
+        "explain dmarc",
+        "{\"skill\": \"explain-finding\", \"id\": \"hsts\", \"status\": \"fail\"}"
+      ],
+      "inputModes": [
+        "text/plain",
+        "application/json"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    }
+  ]
+}
