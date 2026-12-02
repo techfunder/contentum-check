@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "contentum-check": {
+      "command": "npx",
+      "args": ["-y", "github:techfunder/contentum-check", "--mcp"]
+    }
+  }
+}
+
+
+
+
+
+
+
+
