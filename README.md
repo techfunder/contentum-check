@@ -8,6 +8,13 @@
 [![node >=18](https://img.shields.io/badge/node-%3E%3D18-0a0a0b.svg)](package.json)
 [![dependencies: 0](https://img.shields.io/badge/dependencies-0-0b7a4b.svg)](package.json)
 
+<a href="https://contentum.com/check-demo/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.png">
+    <img src="docs/img/hero-light.png" alt="CONTENTUM Check web UI for example.com: grade D, 59 out of 100, with Fix-first findings and the owner report">
+  </picture>
+</a>
+
 ## Find the security gaps. Help the owner fix them. Get paid.
 
 **Start and run your own security services business with an open-source toolkit.** Scan a domain from the outside, turn what you find into a report the owner understands, and prove the fix with a rescan. Finding the right person to tell and drafting the first message are a partner service at contentum.com. For freelancers, MSPs and agencies. Passive checks only, no exploitation, MIT, zero dependencies.
@@ -29,8 +36,6 @@ npx github:techfunder/contentum-check <domain>                        # 3. fix: 
 **If you wait,** the first conversation stays a cold email with nothing in it, and the owners stay exposed until an attacker is the first to tell them. **If you use it,** you start every conversation with something true and useful, and a short path from "yes, please help" to a recurring engagement and a domain that is measurably safer.
 
 **[Live demo](https://contentum.com/check-demo/)** · [Owner workflow](docs/owner-workflow.md) · [Roadmap](ROADMAP.md) · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
-
-![CONTENTUM Check web UI showing grade C for example.com with three failing checks and their fixes](docs/screenshot.png)
 
 ## Owner workflow
 
@@ -203,3 +208,4 @@ as a hosted service at contentum.com.
 MIT, see `LICENSE`. Copyright (c) 2026 Techfunder World AG.
 
 The names CONTENTUM and CONTENTUM Check and their logos are trademarks of Techfunder World AG and are not licensed under MIT.
+
