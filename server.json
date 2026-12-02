@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://contentum.com",
-  "version": "1.11.0",
+  "version": "1.11.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "contentum-check",
-      "version": "1.11.0",
+      "version": "1.11.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

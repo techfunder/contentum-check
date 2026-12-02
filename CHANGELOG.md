@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.1
+- Web UI: the language menu no longer forces horizontal scrolling on narrow screens. The closed control is capped at 11em (9em below 640px), nav links do not wrap, and the "For agents" link hides below 640px, the same pattern as "Docs" below 900px.
+
 ## 1.11.0
 - Owner contact discovery and outreach drafts moved to the Contentum partner service on contentum.com (a personal key per partner; apply via business@contentum.com). This open source tool keeps the check, `--report`, `--pack`, MCP, A2A and the web UI.
 - Removed: `--contacts`, `--outreach` and the options `--from`, `--company`, `--reply-to`, with `src/contacts.js`, `src/outreach.js`, their tests and the outreach sample. Using the removed flags now exits with code 2 and a message that names the partner service.
