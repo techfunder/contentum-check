@@ -212,6 +212,13 @@ function severity(id, status) {
   return (c && c.sev[status]) || (status === 'fail' ? 'medium' : 'low');
 }
 
+// community checks (src/checks/) join the catalog with a credit line for their author
+for (const c of require('./checks').CHECKS) {
+  if (CATALOG[c.id]) throw new Error('src/checks/' + c.id + '.js: ' + c.id + ' is a core check id');
+  CATALOG[c.id] = { group: c.group, title: c.title, sev: { warn: c.severity.warn, fail: c.severity.fail }, deeper: !!c.deeper, refs: c.refs.slice(),
+    fix: c.fix, text: c.text, credit: { name: c.author.name, url: c.author.url || '' } };
+}
+
 // one finding in the stable format
 function finding(check) {
   const c = CATALOG[check.id];
@@ -230,6 +237,7 @@ function finding(check) {
     deeperScan: status !== 'pass' && c && c.deeper ? { url: DEEPER.url, reason: DEEPER.reason } : null,
     data: d
   };
+  if (c && c.credit) out.credit = Object.assign({}, c.credit);
   return out;
 }
 
@@ -244,7 +252,8 @@ function explain(id, status, data) {
 function catalog() {
   return Object.keys(CATALOG).map(id => ({
     id, group: CATALOG[id].group, title: CATALOG[id].title,
-    severityIfWarn: CATALOG[id].sev.warn, severityIfFail: CATALOG[id].sev.fail, references: CATALOG[id].refs.slice()
+    severityIfWarn: CATALOG[id].sev.warn, severityIfFail: CATALOG[id].sev.fail, references: CATALOG[id].refs.slice(),
+    community: !!CATALOG[id].credit, credit: CATALOG[id].credit ? Object.assign({}, CATALOG[id].credit) : null
   }));
 }
 

@@ -1,0 +1,50 @@
+name: False positive
+description: A check reports warn or fail where the domain is configured correctly
+title: "False positive: "
+labels: ["false positive"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please only name a domain you own or have permission to name. Never paste credentials, private keys or personal data.
+  - type: input
+    id: check
+    attributes:
+      label: Check id
+      description: For example dmarc or permissions_policy (shown in --json output as findings[].id)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `npx contentum-check --version`, or the web UI footer
+    validations:
+      required: true
+  - type: input
+    id: domain
+    attributes:
+      label: Domain (optional)
+      description: Only if you own it or may name it in public
+  - type: textarea
+    id: got
+    attributes:
+      label: What the check reported
+      description: Paste the finding from --json (status, severity, explanation, data).
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and why
+      description: The record or header that is in place, and the standard that says it is correct.
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Confirmation
+      options:
+        - label: I own this domain or have permission to share this result.
+          required: true

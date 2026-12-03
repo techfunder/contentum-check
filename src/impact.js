@@ -93,6 +93,8 @@ const IMPACT = {
   }
 };
 
+for (const c of require('./checks').CHECKS) if (!IMPACT[c.id]) IMPACT[c.id] = { why: c.impact.why, worst: c.impact.worst, cash: c.impact.cash };
+
 const FALLBACK = {
   why: 'This is a point where the public setup differs from common good practice.',
   worst: 'It may make an attack or an audit finding more likely.',

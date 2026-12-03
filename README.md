@@ -129,7 +129,7 @@ No port scan. No login attempts. No payloads. No exploitation. Node core only, z
 | Group | Checks |
 |---|---|
 | TLS | certificate validity and expiry, TLS version, legacy TLS 1.0/1.1 accepted, plain HTTP redirects to HTTPS |
-| Headers | HSTS, Content-Security-Policy, X-Frame-Options / frame-ancestors, X-Content-Type-Options, Referrer-Policy, version disclosure in `Server` / `X-Powered-By`, cookie flags (Secure, HttpOnly) |
+| Headers | HSTS, Content-Security-Policy, X-Frame-Options / frame-ancestors, X-Content-Type-Options, Referrer-Policy, version disclosure in `Server` / `X-Powered-By`, cookie flags (Secure, HttpOnly), Permissions-Policy (community check) |
 | Mail | SPF (present, single record, sane `all`), DMARC (present, policy), MTA-STS and TLS-RPT announcement records (only for domains that receive mail) |
 | Org | `security.txt` (RFC 9116), CAA records |
 
@@ -197,6 +197,29 @@ The agent card is at `/.well-known/agent-card.json` (a copy is in `.well-known/`
 
 Details, call examples and the stability promise for the format: [`docs/agents.md`](docs/agents.md). Agents that want to
 contribute: [`AGENTS.md`](AGENTS.md). Machine-readable summary: [`llms.txt`](llms.txt).
+
+## Community: build checks with us
+
+CONTENTUM Check grows through the people who use it: pentesters, freelance security consultants, MSPs and bug bounty
+hunters. If you know a passive signal that tells a domain owner something real, turn it into a check.
+
+- **One file, no engine knowledge.** A check is a plain object in `src/checks/` that reads evidence the engine already
+  collected (DNS, one TLS handshake, start-page headers, `security.txt`) and returns pass, warn or fail. Checks cannot
+  make requests, so the scanner stays passive. Guide and contract: [docs/CHECKS.md](docs/CHECKS.md). Example:
+  [`src/checks/permissions_policy.js`](src/checks/permissions_policy.js).
+- **Your name in every report.** Each finding from your check carries a `credit` field with your name and link, in the
+  JSON result, in the MCP and A2A answers, and in the list below.
+- **Tested by its own examples.** Every check ships pass and non-pass examples, and CI runs them on Node 18, 20 and 22.
+- **Rules.** Passive and authorized only, no contact discovery or outreach, no dependencies. See
+  [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
+
+Start with an issue: **New check proposal** for an idea, **False positive** when a check is wrong for your own domain.
+
+### Check authors
+
+| Check | Author |
+|---|---|
+| `permissions_policy` | Contentum maintainers |
 
 ## Hosted deep scans at contentum.com
 
