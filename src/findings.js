@@ -18,6 +18,18 @@ const DEEPER = {
 const RFC = n => 'https://www.rfc-editor.org/rfc/rfc' + n;
 const MDN = h => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/' + h;
 
+// detail sentences from data/software.json (end of life, newer patch, CISA KEV per product)
+function swText(d) {
+  const L = [];
+  for (const s of (d && d.software) || []) {
+    const n = `${s.name} ${s.version}`;
+    if (s.eol === true) L.push(`${n} is past its end of life${s.eolDate ? ` since ${s.eolDate}` : ''} and gets no security fixes.`);
+    else if (s.outdated === true && s.latest) L.push(`${n} is behind its release line; a newer patch release (${s.latest}) is available.`);
+    if (s.kevCount) L.push(`CISA lists ${s.kevCount} actively exploited vulnerabilit${s.kevCount === 1 ? 'y' : 'ies'} in ${s.name}${s.kev && s.kev.length ? ` (${s.kev.join(', ')}${s.kevCount > s.kev.length ? ', ...' : ''})` : ''}; check whether this version is affected.`);
+  }
+  return L.length ? ' ' + L.join(' ') : '';
+}
+
 // sev: severity when the check is warn / fail. deeper: whether a permission-based scan adds real information.
 const CATALOG = {
   tls_cert: {
@@ -113,13 +125,13 @@ const CATALOG = {
     }
   },
   disclosure: {
-    group: 'headers', title: 'Software version disclosure', sev: { warn: 'low', fail: 'low' }, deeper: true,
-    refs: [MDN('Server')],
-    fix: 'Remove version numbers from the `Server` and `X-Powered-By` headers (for example `server_tokens off;` in nginx, `ServerTokens Prod` in Apache).',
+    group: 'headers', title: 'Software version disclosure', sev: { warn: 'low', fail: 'medium' }, deeper: true,
+    refs: [MDN('Server'), 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'https://endoflife.date'],
+    fix: 'Upgrade software that is past its end of life or behind on patches, then remove version numbers from the `Server` and `X-Powered-By` headers (for example `server_tokens off;` in nginx, `ServerTokens Prod` in Apache, `expose_php = Off` in PHP).',
     text: {
       pass: () => 'The response headers do not reveal software versions.',
-      warn: d => `The headers reveal software and version${d.values && d.values.length ? ` (${d.values.join(', ')})` : ''}, which helps an attacker pick known exploits.`,
-      fail: () => 'The headers reveal software versions.'
+      warn: d => `The headers reveal software and version${d.values && d.values.length ? ` (${d.values.join(', ')})` : ''}, which helps an attacker pick known exploits.${swText(d)}`,
+      fail: d => `The headers reveal software versions${d.values && d.values.length ? ` (${d.values.join(', ')})` : ''}.${swText(d)}`
     }
   },
   cookies: {
