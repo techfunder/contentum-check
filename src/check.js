@@ -11,6 +11,7 @@
 const { Resolver } = require('dns').promises;
 const tls = require('tls'), http = require('http'), https = require('https'), net = require('net');
 
+const software = require('./software');
 const UA = 'CONTENTUM-Check/1.0 (+https://contentum.com/check/)';
 const T = 7000;
 const R = new Resolver({ timeout: 3000, tries: 2 });
@@ -171,7 +172,8 @@ async function run(domain) {
         add('xcto', /nosniff/i.test(String(h['x-content-type-options'] || '')) ? 'pass' : 'warn');
         add('referrer', h['referrer-policy'] ? 'pass' : 'warn');
         const ver = [h.server, h['x-powered-by']].map(v => String(v || '')).filter(v => /\d+\.\d+/.test(v)).map(v => v.slice(0, 60));
-        add('disclosure', ver.length ? 'warn' : 'pass', { values: ver });
+        const sw = software.assess(ver);
+        add('disclosure', !ver.length ? 'pass' : sw.some(s => s.eol === true) ? 'fail' : 'warn', sw.length ? { values: ver, software: sw } : { values: ver });
         const sc = [].concat(h['set-cookie'] || []);
         if (sc.length) { const weak = sc.filter(c => !/;\s*secure/i.test(c) || !/;\s*httponly/i.test(c)).length; add('cookies', weak ? 'warn' : 'pass', { weak, total: sc.length }); }
       } else if (hm && hm.foreign) out.redirect = hm.foreign;

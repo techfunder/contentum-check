@@ -5,6 +5,7 @@ COPY package.json README.md LICENSE NOTICE CHANGELOG.md ./
 COPY bin ./bin
 COPY src ./src
 COPY schema ./schema
+COPY data ./data
 COPY web ./web
 USER node
 EXPOSE 8788
