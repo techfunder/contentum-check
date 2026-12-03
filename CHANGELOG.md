@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Community checks: a check is now one file in `src/checks/` with a documented contract (`docs/CHECKS.md`). The engine collects passive evidence once, freezes it and runs every check against it; checks cannot make requests, and a test enforces that. Each check ships its own pass and non-pass examples, which CI runs.
+- New community check `permissions_policy` (headers, weight 0.5, low): the start page should send a Permissions-Policy header that restricts at least one browser feature. Scores of sites without the header can drop slightly.
+- Findings from community checks carry an optional `credit` field (`{ name, url }`); `list_checks` / `catalog()` add `community` and `credit`. Schema 1.x stays compatible: one new id and one optional field.
+- Community files: new `CODE_OF_CONDUCT.md`, rewritten `CONTRIBUTING.md`, `SECURITY.md` with responsible-use rules, issue forms "New check proposal" and "False positive", a pull request template, and the README section "Community: build checks with us".
+
 ## 1.12.0
 - Software data layer: when the `Server` or `X-Powered-By` header reveals Apache HTTP Server, nginx, PHP, OpenSSL or Microsoft IIS with a version, the `disclosure` finding now says whether that release line is past its end of life, whether a newer patch release exists, and how many vulnerabilities in that product are on the CISA Known Exploited Vulnerabilities list (with the newest CVE IDs). KEV entries are per product, so the text asks the owner to check whether their version is affected; it never claims the site is vulnerable.
 - End-of-life software is now a `fail` with severity `medium` (was `warn`, `low`). `data.software` carries the details per product.

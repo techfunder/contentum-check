@@ -19,6 +19,13 @@ const WEIGHTS = { tls_cert: 3, tls_version: 2, tls_legacy: 2, https_redirect: 2,
   security_txt: 1, spf: 2, dmarc: 3, mta_sts: 1, tls_rpt: 0.5, caa: 0.5 };
 const GROUP = { tls_cert: 'tls', tls_version: 'tls', tls_legacy: 'tls', https_redirect: 'tls', hsts: 'headers', csp: 'headers', xfo: 'headers', xcto: 'headers',
   referrer: 'headers', disclosure: 'headers', cookies: 'headers', spf: 'mail', dmarc: 'mail', mta_sts: 'mail', tls_rpt: 'mail', security_txt: 'org', caa: 'org' };
+const CORE_IDS = Object.freeze(Object.keys(WEIGHTS));
+// community checks (src/checks/, docs/CHECKS.md) evaluate the evidence below and never make requests themselves
+const community = require('./checks');
+for (const c of community.CHECKS) {
+  if (WEIGHTS[c.id] !== undefined) throw new Error('src/checks/' + c.id + '.js: ' + c.id + ' is a core check id');
+  WEIGHTS[c.id] = c.weight; GROUP[c.id] = c.group;
+}
 
 function normalize(input) {
   let s = String(input || '').trim().toLowerCase();
@@ -127,6 +134,21 @@ async function home(ip, host, domain) {
   return res;
 }
 
+// the passive evidence handed to community checks, built only from what run() already collected
+function evidence(x) {
+  const flat = a => (a || []).map(r => [].concat(r).join(''));
+  const t = x.tls, hm = x.home;
+  return community.withDefaults({
+    domain: x.domain, host: x.host || x.domain,
+    dns: { mx: (x.mx || []).map(m => ({ exchange: m.exchange, priority: m.priority })), txt: flat(x.txt), dmarc: flat(x.dmarc),
+      caa: (x.caa || []).map(c => Object.assign({}, c)), mtaSts: flat(x.mtaSts), tlsRpt: flat(x.tlsRpt) },
+    tls: t && t.ok ? { authorized: !!t.authorized, protocol: t.protocol || '', validTo: t.validTo || '', issuer: t.issuer || '' } : null,
+    headers: hm && !hm.error && !hm.foreign && hm.headers ? Object.assign({}, hm.headers) : null,
+    securityTxt: typeof x.securityTxt === 'string' ? x.securityTxt : null
+  });
+}
+const communityChecks = ev => community.CHECKS.map(c => community.evaluate(c, ev)).filter(Boolean);
+
 async function run(domain) {
   const t0 = Date.now();
   const out = { domain, host: domain, at: new Date().toISOString(), checks: [] };
@@ -200,9 +222,12 @@ async function run(domain) {
     add('tls_rpt', r.found && r.rua ? 'pass' : 'warn', r);
   }
   add('caa', caa.length ? 'pass' : 'warn');
+  const [wt, , , whm, wsec] = web || [];
+  const secBody = wsec && !wsec.error && wsec.status === 200 ? String(wsec.body || '') : null;
+  for (const c of communityChecks(evidence({ domain, host: out.host, mx, txt, dmarc: dm, caa, mtaSts: sts, tlsRpt: rpt, tls: wt, home: whm, securityTxt: secBody }))) out.checks.push(c);
 
   let got = 0, max = 0;
-  for (const c of out.checks) { const w = WEIGHTS[c.id] || 1; max += w; got += w * (c.status === 'pass' ? 1 : c.status === 'warn' ? 0.5 : 0); }
+  for (const c of out.checks) { const w = WEIGHTS[c.id] !== undefined ? WEIGHTS[c.id] : 1; max += w; got += w * (c.status === 'pass' ? 1 : c.status === 'warn' ? 0.5 : 0); }
   out.score = max ? Math.round(100 * got / max) : 0;
   out.grade = out.score >= 90 ? 'A' : out.score >= 75 ? 'B' : out.score >= 60 ? 'C' : out.score >= 40 ? 'D' : 'E';
   out.web = !!a.ip; out.mx = mx.length > 0;
@@ -210,7 +235,7 @@ async function run(domain) {
   return out;
 }
 
-module.exports = { normalize, run, WEIGHTS, GROUP, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get };
+module.exports = { normalize, run, WEIGHTS, GROUP, CORE_IDS, evidence, communityChecks, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get };
 
 if (require.main === module) {
   const d = normalize(process.argv[2]);

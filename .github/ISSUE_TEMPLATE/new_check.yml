@@ -1,0 +1,69 @@
+name: New check proposal
+description: Propose a passive check that CONTENTUM Check should run
+title: "Check: "
+labels: ["new check"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing a check. Checks must be passive (DNS, one TLS handshake, start-page headers, security.txt) and based on a public standard. See docs/CHECKS.md.
+  - type: input
+    id: id
+    attributes:
+      label: Proposed check id
+      description: Lower case, digits and _, for example permissions_policy
+    validations:
+      required: true
+  - type: dropdown
+    id: group
+    attributes:
+      label: Group
+      options: [tls, headers, mail, org]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What it checks and why it matters
+      description: One paragraph a domain owner would understand.
+    validations:
+      required: true
+  - type: textarea
+    id: standard
+    attributes:
+      label: Standard or reference
+      description: RFC, W3C or WHATWG spec, MDN, vendor documentation (https links).
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Pass, warn and fail
+      description: What evidence leads to each status, and the severity you suggest for warn and fail.
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence needed
+      description: If it needs something the engine does not collect yet, pick "new evidence" and describe it above.
+      multiple: true
+      options: [dns, tls, headers, securityTxt, new evidence]
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Will you write it?
+      options: ["Yes, I will open a pull request", "I would like help", "No, idea only"]
+    validations:
+      required: true
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: The check is passive and needs no login, payload, port scan or message to anyone.
+          required: true
+        - label: I tried the idea only on domains I own or have permission to check.
+          required: true
