@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.1
+- Community checks: src/checks/ plugin contract, permissions_policy example, contributor docs (#11)
+
 ## Unreleased
 - Community checks: a check is now one file in `src/checks/` with a documented contract (`docs/CHECKS.md`). The engine collects passive evidence once, freezes it and runs every check against it; checks cannot make requests, and a test enforces that. Each check ships its own pass and non-pass examples, which CI runs.
 - New community check `permissions_policy` (headers, weight 0.5, low): the start page should send a Permissions-Policy header that restricts at least one browser feature. Scores of sites without the header can drop slightly.
