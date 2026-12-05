@@ -35,7 +35,7 @@ function normalize(input) {
   try { host = new URL('http://' + s).hostname; } catch (e) { return null; }
   if (!host || host.length > 253 || net.isIP(host) || host.startsWith('[')) return null;
   if (!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/.test(host)) return null;
-  if (/(^|\.)(local|localhost|internal|lan|home|corp|intranet|test|example|invalid|onion|arpa)$/.test(host)) return null;
+  if (/(^|\.)((local|localhost|internal|lan|home|corp|intranet|test|example|invalid|onion|arpa))$/.test(host)) return null;
   return host.replace(/^www\.(?=[^.]+\.[^.]+)/, '');   // the report is about the domain; the www host is found by itself
 }
 
@@ -149,6 +149,15 @@ function evidence(x) {
 }
 const communityChecks = ev => community.CHECKS.map(c => community.evaluate(c, ev)).filter(Boolean);
 
+// NEW helper: compute days until a validTo timestamp (returns integer days or null when missing/invalid).
+function daysUntil(validTo, nowMs) {
+  if (!validTo) return null;
+  const parsed = Date.parse(validTo);
+  if (isNaN(parsed)) return null;
+  const now = typeof nowMs === 'number' ? nowMs : Date.now();
+  return Math.floor((parsed - now) / 864e5);
+}
+
 async function run(domain) {
   const t0 = Date.now();
   const out = { domain, host: domain, at: new Date().toISOString(), checks: [] };
@@ -173,7 +182,8 @@ async function run(domain) {
     const [t, leg, plain, hm, sec] = web;
     if (!t.ok) add('tls_cert', 'fail', { unreachable: true });
     else {
-      const days = t.validTo ? Math.floor((Date.parse(t.validTo) - Date.now()) / 864e5) : null;
+      // compute days robustly: null when no validTo or unparsable
+      const days = daysUntil(t.validTo);
       const until = t.validTo && !isNaN(Date.parse(t.validTo)) ? new Date(Date.parse(t.validTo)).toISOString().slice(0, 10) : '';
       add('tls_cert', !t.authorized || (days != null && days < 0) ? 'fail' : days != null && days < 21 ? 'warn' : 'pass', { days, until, issuer: t.issuer, error: t.authorized ? '' : t.error });
       add('tls_version', /^TLSv1\.[23]$/.test(t.protocol) ? 'pass' : 'fail', { protocol: t.protocol });
@@ -235,7 +245,7 @@ async function run(domain) {
   return out;
 }
 
-module.exports = { normalize, run, WEIGHTS, GROUP, CORE_IDS, evidence, communityChecks, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get };
+module.exports = { normalize, run, WEIGHTS, GROUP, CORE_IDS, evidence, communityChecks, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get, daysUntil };
 
 if (require.main === module) {
   const d = normalize(process.argv[2]);
