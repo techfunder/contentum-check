@@ -134,5 +134,6 @@
  "web.err.failed": "Pemeriksaan gagal. Coba lagi sebentar lagi.",
  "web.err.unreach": "Layanan pemeriksaan tidak dapat dihubungi. Coba lagi sebentar lagi.",
  "web.gradeof": "{domain}: nilai {grade}",
- "web.entext": "Detail temuan ditampilkan dalam bahasa Inggris."
+ "web.entext": "Detail temuan ditampilkan dalam bahasa Inggris.",
+ "r.getfix": "Minta perbaikan"
 }

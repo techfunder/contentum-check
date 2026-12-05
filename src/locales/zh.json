@@ -135,5 +135,6 @@
  "web.err.failed": "检查失败。请稍后再试。",
  "web.err.unreach": "无法连接检查服务。请稍后再试。",
  "web.gradeof": "{domain}：等级 {grade}",
- "web.entext": "检查结果的详细说明以英文显示。"
+ "web.entext": "检查结果的详细说明以英文显示。",
+ "r.getfix": "请人修复"
 }

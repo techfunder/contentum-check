@@ -117,3 +117,7 @@ button { font-family: var(--sans); cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) { .btn, .ghost, #go { transition: background-color .15s ease, border-color .15s ease; } }
 
 .f.pass .ti small { display: none; }
+
+.fixhub { padding: 40px var(--pad); }
+.fixhub[hidden] { display: none; }
+.fixhub-in { max-width: 760px; }

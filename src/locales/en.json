@@ -144,5 +144,6 @@
  "web.err.failed": "The check failed. Try again in a moment.",
  "web.err.unreach": "Could not reach the check service. Try again in a moment.",
  "web.gradeof": "{domain}: grade {grade}",
- "web.entext": "Finding details are shown in English."
+ "web.entext": "Finding details are shown in English.",
+ "r.getfix": "Get this fixed"
 }

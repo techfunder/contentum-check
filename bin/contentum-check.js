@@ -16,12 +16,12 @@ usage:
   contentum-check --serve [--port N] [--host H] [--public-url URL]
                                         A2A agent on HTTP (default 127.0.0.1:8787), agent card at /.well-known/agent-card.json
   contentum-check --web [--port N] [--host H] [--base-path /x] [--trust-proxy] [--noindex]
-                        [--cta-url URL --cta-label TEXT --cta-note TEXT] [--rate N] [--cache-seconds N]
+                        [--cta-url URL --cta-label TEXT --cta-note TEXT] [--fix-url /PATH] [--rate N] [--cache-seconds N]
                                         web frontend + JSON API (default 127.0.0.1:8788), with rate limiting
   contentum-check --schema              print the JSON Schema of the --json output
 
   owner workflow (passive, nothing is ever sent):
-  contentum-check <domain> --report md|html [--out FILE] [--brand NAME] [--author NAME] [--contact TEXT]
+  contentum-check <domain> --report md|html [--out FILE] [--brand NAME] [--author NAME] [--contact TEXT] [--fix-url https://...]
                                         owner-facing report: plain-English summary first, technical details after
   contentum-check <domain> --pack DIR   result.json, report.md and report.html in DIR
                                         (refuses to overwrite existing files)
@@ -49,11 +49,14 @@ if (flag('--mcp')) {
   if (!Number.isInteger(port) || port < 0 || port > 65535) { console.error('invalid --port'); process.exit(2); }
   const num = (n, d) => { const v = opt(n); if (v === undefined) return d; const x = Number(v); if (!(x >= 0)) { console.error('invalid ' + n); process.exit(2); } return x; };
   const ctaUrl = opt('--cta-url');
+  const fixUrl = opt('--fix-url');
+  if (fixUrl && !require('../src/fixhub').webPath(fixUrl)) { console.error('invalid --fix-url (same-origin path such as /experts)'); process.exit(2); }
   if (ctaUrl && !/^https:\/\/[^\s]+$/i.test(ctaUrl)) { console.error('invalid --cta-url (https only)'); process.exit(2); }
   require('../src/web').serve({
     host: opt('--host') || '127.0.0.1', port, basePath: opt('--base-path') || '/', trustProxy: flag('--trust-proxy'), noindex: flag('--noindex'),
     perIp: num('--rate', 10), lang, cache: num('--cache-seconds', 300) * 1000,
-    cta: ctaUrl ? { url: ctaUrl, label: opt('--cta-label'), note: opt('--cta-note') } : null
+    cta: ctaUrl ? { url: ctaUrl, label: opt('--cta-label'), note: opt('--cta-note') } : null,
+    fixUrl: fixUrl || null
   }).then(s => {
     console.error(`CONTENTUM Check web UI listening on ${s.url}`);
     if (!s.loopback) console.error('warning: bound to a non-loopback address; anyone who can reach it can run checks (rate limited per IP). Put it behind a reverse proxy and pass --trust-proxy only if one really sets X-Forwarded-For.');
@@ -72,7 +75,7 @@ if (flag('--mcp')) {
   const { normalize, run } = require('../src/check');
   const { report } = require('../src/findings');
   const json = flag('--json');
-  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack', '--lang']);
+  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack', '--lang', '--fix-url']);
   const input = args.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUE.has(args[i - 1])));
   if (!input || flag('--help')) {
     console.error(USAGE);
@@ -86,7 +89,9 @@ if (flag('--mcp')) {
   for (const n of VALUE) if (flag(n) && (!opt(n) || opt(n).startsWith('--'))) { console.error(`${n} needs a value`); process.exit(2); }
   if (flag('--report') && !['md', 'html'].includes(opt('--report'))) { console.error('--report takes md or html'); process.exit(2); }
   if (flag('--out') && !modes.length) { console.error('--out needs --report'); process.exit(2); }
-  const wopts = { brand: opt('--brand'), author: opt('--author'), contact: opt('--contact'), lang };
+  const fixOpt = opt('--fix-url');
+  if (fixOpt && !require('../src/fixhub').reportUrl(fixOpt)) { console.error('invalid --fix-url (https URL for reports)'); process.exit(2); }
+  const wopts = { brand: opt('--brand'), author: opt('--author'), contact: opt('--contact'), lang, fixUrl: fixOpt };
   const fs = require('fs');
   const emit = (text) => {                      // stdout, or a new file given with --out (never overwrites)
     if (!opt('--out')) return process.stdout.write(text.endsWith('\n') ? text : text + '\n');

@@ -134,5 +134,6 @@
  "web.err.failed": "Il controllo non è riuscito. Riprova tra un momento.",
  "web.err.unreach": "Impossibile raggiungere il servizio. Riprova tra un momento.",
  "web.gradeof": "{domain}: voto {grade}",
- "web.entext": "I dettagli dei rilievi sono mostrati in inglese."
+ "web.entext": "I dettagli dei rilievi sono mostrati in inglese.",
+ "r.getfix": "Fallo sistemare"
 }

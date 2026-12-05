@@ -8,6 +8,7 @@
 
 const { impact } = require('./impact');
 const { translator } = require('./i18n');
+const fixhub = require('./fixhub');
 
 const RANK = { info: 0, low: 1, medium: 2, high: 3, critical: 4 };
 const one = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -38,8 +39,12 @@ function model(r, opts) {
   const m = {
     domain: r.domain, date: String(r.checkedAt || '').slice(0, 10), grade: r.grade, score: r.score, status: r.status,
     brand: one(o.brand), author: one(o.author), contact: one(o.contact), tool: `${r.tool.name} ${r.tool.version}`,
-    scope: r.scope, error: r.error, counts: r.summary, t, lang: t.lang, dir: t.dir
+    scope: r.scope, error: r.error, counts: r.summary, t, lang: t.lang, dir: t.dir, fixLink: null
   };
+  // optional hand-off to an experts service; only when the operator passes an https fixUrl and something is open
+  const fixBase = o.fixUrl ? fixhub.reportUrl(o.fixUrl) : null;
+  if (o.fixUrl && !fixBase) throw new Error('fixUrl must be an https URL');
+  if (fixBase && r.status === 'complete' && (r.findings || []).some(f => f.status !== 'pass')) m.fixLink = fixhub.reportLink(fixBase, r);
   if (r.status !== 'complete') {
     const code = r.error && r.error.code;
     m.errorText = t.lang === 'en' || !code ? (r.error ? r.error.message : '') : (t.has('err.' + code) && code !== 'error' ? t('err.' + code) : '');
@@ -106,6 +111,7 @@ function markdown(m) {
       if (f.references.length) L.push(`${t('r.refs')}: ` + f.references.join(', '), '');
     }
   }
+  if (m.fixLink) L.push(`## ${t('r.getfix')}`, '', m.fixLink, '');
   L.push(`## ${t('r.scope')}`, '', t('r.limits'), '');
   if (m.englishNote) L.push(t('r.entext'), '');
   if (m.error) L.push(t('r.result', { code: m.error.code, message: m.errorText }), '');
@@ -155,6 +161,7 @@ function html(m) {
       if (f.references.length) H.push(`<p class="note">${esc(t('r.refs'))}: ` + f.references.map(u => /^https:\/\//.test(u) ? `<a href="${esc(u)}" rel="noopener">${esc(u)}</a>` : esc(u)).join(', ') + '</p>');
     }
   }
+  if (m.fixLink) H.push(`<h2>${esc(t('r.getfix'))}</h2>`, `<p><a href="${esc(m.fixLink)}" rel="noopener">${esc(m.fixLink)}</a></p>`);
   H.push(`<h2>${esc(t('r.scope'))}</h2>`, `<p>${esc(t('r.limits'))}</p>`);
   if (m.englishNote) H.push(`<p class="note">${esc(t('r.entext'))}</p>`);
   if (m.error) H.push(`<p>${esc(t('r.result', { code: m.error.code, message: m.errorText }))}</p>`);

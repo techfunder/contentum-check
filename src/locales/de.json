@@ -144,5 +144,6 @@
  "web.err.failed": "Die Prüfung ist fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
  "web.err.unreach": "Der Prüfdienst ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
  "web.gradeof": "{domain}: Note {grade}",
- "web.entext": "Details zu den Befunden werden auf Englisch angezeigt."
+ "web.entext": "Details zu den Befunden werden auf Englisch angezeigt.",
+ "r.getfix": "Jetzt beheben lassen"
 }

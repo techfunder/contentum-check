@@ -135,5 +135,6 @@
  "web.err.failed": "Kiểm tra thất bại. Vui lòng thử lại sau giây lát.",
  "web.err.unreach": "Không kết nối được dịch vụ kiểm tra. Vui lòng thử lại sau giây lát.",
  "web.gradeof": "{domain}: hạng {grade}",
- "web.entext": "Chi tiết phát hiện được hiển thị bằng tiếng Anh."
+ "web.entext": "Chi tiết phát hiện được hiển thị bằng tiếng Anh.",
+ "r.getfix": "Nhờ khắc phục"
 }
