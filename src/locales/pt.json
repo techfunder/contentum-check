@@ -134,5 +134,6 @@
  "web.err.failed": "A verificação falhou. Tente de novo em instantes.",
  "web.err.unreach": "Não foi possível contatar o serviço. Tente de novo em instantes.",
  "web.gradeof": "{domain}: nota {grade}",
- "web.entext": "Os detalhes das constatações são mostrados em inglês."
+ "web.entext": "Os detalhes das constatações são mostrados em inglês.",
+ "r.getfix": "Corrigir isto"
 }

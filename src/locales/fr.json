@@ -144,5 +144,6 @@
  "web.err.failed": "La vérification a échoué. Réessayez dans un instant.",
  "web.err.unreach": "Le service de vérification est injoignable. Réessayez dans un instant.",
  "web.gradeof": "{domain} : note {grade}",
- "web.entext": "Le détail des constats est affiché en anglais."
+ "web.entext": "Le détail des constats est affiché en anglais.",
+ "r.getfix": "Faire corriger"
 }

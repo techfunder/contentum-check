@@ -58,6 +58,7 @@
     const by = s => r.findings.filter(f => f.status === s);
     [group('fail', tr('web.fixfirst', null, 'Fix first'), by('fail'), true), group('warn', tr('web.worth', null, 'Worth fixing'), by('warn'), false), group('pass', tr('web.passing', null, 'Passing'), by('pass'), false)].forEach(n => n && box.appendChild(n));
     $('intro').hidden = true; $('result').hidden = false; $('entext').hidden = lang === 'en'; document.title = tr('web.gradeof', { domain: r.domain, grade: r.grade }, '{domain}: grade {grade}') + ' · CONTENTUM Check';
+    showFix(r);
     window.scrollTo(0, 0);
   }
 
@@ -87,6 +88,19 @@
     setTimeout(() => { b.textContent = tr('web.copy', null, 'Copy result as JSON'); }, 1800);
   });
 
+  // Optional "Get this fixed" widget from a same-origin experts service. Only when the operator started the UI with --fix-url.
+  let fixScript = null;
+  function showFix(r) {
+    const sec = $('fixhub'); const open = (r.findings || []).filter(f => f.status !== 'pass');
+    if (!cfg || !cfg.fix || !cfg.fix.url || !open.length) { sec.hidden = true; return; }
+    const host = $('fixhub-in'); host.textContent = '';
+    const d = el('div', null); d.setAttribute('data-brnz-experts', ''); d.setAttribute('data-mode', 'get-fix'); d.setAttribute('data-theme', 'light'); d.setAttribute('data-lang', lang);
+    d.setAttribute('data-domain', r.domain); d.setAttribute('data-findings', open.map(f => f.id).join(','));
+    d.setAttribute('data-groups', [...new Set(open.map(f => f.group).filter(Boolean))].join(',')); d.setAttribute('data-source', 'contentum-check-web');
+    host.appendChild(d); sec.hidden = false;
+    if (window.BRNZExperts) window.BRNZExperts.scan();
+    else if (!fixScript) { fixScript = document.createElement('script'); fixScript.src = cfg.fix.url + '/embed.js'; fixScript.defer = true; document.head.appendChild(fixScript); }
+  }
   let cfg = null;
   function applyCta() {
     if (!cfg || !cfg.cta || !cfg.cta.url) return;

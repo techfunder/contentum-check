@@ -135,5 +135,6 @@
  "web.err.failed": "점검에 실패했습니다. 잠시 후 다시 시도하세요.",
  "web.err.unreach": "점검 서비스에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
  "web.gradeof": "{domain}: 등급 {grade}",
- "web.entext": "결과 세부 정보는 영어로 표시됩니다."
+ "web.entext": "결과 세부 정보는 영어로 표시됩니다.",
+ "r.getfix": "수정 요청"
 }

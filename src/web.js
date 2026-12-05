@@ -16,6 +16,7 @@ const pkg = require('../package.json');
 const { createChecker, INVALID_DOMAIN } = require('./agent');
 const check = require('./check');
 const i18n = require('./i18n');
+const fixhub = require('./fixhub');
 
 const ROOT = path.join(__dirname, '..', 'web');
 const STATIC = {
@@ -47,8 +48,10 @@ function createLimiter(max, windowMs, now) {
 function createWeb(opts) {
   const o = Object.assign({
     basePath: '/', checker: null, cache: 300000, perIp: 10, perIpWindowMs: 600000, trustProxy: false, noindex: false,
-    cta: null, now: Date.now, lang: 'en'
+    cta: null, fixUrl: null, now: Date.now, lang: 'en'
   }, opts);
+  const fix = o.fixUrl ? fixhub.webPath(o.fixUrl) : null;   // OFF unless a same-origin path is configured
+  if (o.fixUrl && !fix) throw new Error('fixUrl must be a same-origin path such as /experts');
   const lang = i18n.resolve(o.lang) || 'en';
   const base = ('/' + String(o.basePath || '/').replace(/^\/+|\/+$/g, '')).replace(/^\/$/, '') ; // '' or '/x'
   const checker = o.checker || createChecker({});
@@ -111,7 +114,7 @@ function createWeb(opts) {
     if (base) { if (p === base) { res.writeHead(301, headers('text/plain', { Location: base + '/' + u.search })); return res.end(); } if (!p.startsWith(base + '/')) return json(res, 404, { error: 'not_found' }); p = p.slice(base.length); }
     const rel = p.replace(/^\/+/, '');
 
-    if (rel === 'api/config' && req.method === 'GET') return json(res, 200, { name: 'CONTENTUM Check', version: pkg.version, cta, lang, languages: i18n.names() });
+    if (rel === 'api/config' && req.method === 'GET') return json(res, 200, { name: 'CONTENTUM Check', version: pkg.version, cta, fix: fix ? { url: fix } : null, lang, languages: i18n.names() });
     const lm = /^i18n\/([a-z]{2})\.json$/.exec(rel);
     if (lm && (req.method === 'GET' || req.method === 'HEAD')) {
       if (!i18n.LANGS.includes(lm[1])) return json(res, 404, { error: 'not_found' });

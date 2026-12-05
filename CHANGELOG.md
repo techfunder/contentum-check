@@ -4,6 +4,7 @@
 - Community checks: src/checks/ plugin contract, permissions_policy example, contributor docs (#11)
 
 ## Unreleased
+- Optional "Get this fixed" hand-off to an experts service, OFF unless configured: `--fix-url /experts` (web UI, same-origin path) mounts the experts widget below the result; `--fix-url https://...` with `--report` adds a link section to the owner report (all 26 languages). Without the flag nothing is rendered, requested or sent, and the page CSP is unchanged. The tool never sends anything itself.
 - Community checks: a check is now one file in `src/checks/` with a documented contract (`docs/CHECKS.md`). The engine collects passive evidence once, freezes it and runs every check against it; checks cannot make requests, and a test enforces that. Each check ships its own pass and non-pass examples, which CI runs.
 - New community check `permissions_policy` (headers, weight 0.5, low): the start page should send a Permissions-Policy header that restricts at least one browser feature. Scores of sites without the header can drop slightly.
 - Findings from community checks carry an optional `credit` field (`{ name, url }`); `list_checks` / `catalog()` add `community` and `credit`. Schema 1.x stays compatible: one new id and one optional field.

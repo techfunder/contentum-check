@@ -134,5 +134,6 @@
  "web.err.failed": "Sprawdzenie nie powiodło się. Spróbuj ponownie za chwilę.",
  "web.err.unreach": "Nie można połączyć się z usługą. Spróbuj ponownie za chwilę.",
  "web.gradeof": "{domain}: ocena {grade}",
- "web.entext": "Szczegóły ustaleń są wyświetlane po angielsku."
+ "web.entext": "Szczegóły ustaleń są wyświetlane po angielsku.",
+ "r.getfix": "Napraw to"
 }
