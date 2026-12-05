@@ -1,6 +1,6 @@
 {
   "name": "contentum-check",
-  "version": "1.12.1",
+  "version": "1.12.3",
   "mcpName": "io.github.techfunder/contentum-check",
   "description": "Passive external security check of one domain plus the owner report for security services. CLI, web UI, MCP server and A2A agent. Node core only.",
   "license": "MIT",

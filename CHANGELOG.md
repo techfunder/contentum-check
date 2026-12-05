@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.3
+- Optional Get this fixed hand-off (--fix-url), OFF by default (#14)
+
 ## 1.12.1
 - Community checks: src/checks/ plugin contract, permissions_policy example, contributor docs (#11)
 
