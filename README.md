@@ -35,7 +35,7 @@ npx github:techfunder/contentum-check <domain>                        # 3. fix: 
 
 **If you wait,** the first conversation stays a cold email with nothing in it, and the owners stay exposed until an attacker is the first to tell them. **If you use it,** you start every conversation with something true and useful, and a short path from "yes, please help" to a recurring engagement and a domain that is measurably safer.
 
-**[Live demo](https://contentum.com/check-demo/)** · [Owner workflow](docs/owner-workflow.md) · [Roadmap](ROADMAP.md) · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
+**[Live demo](https://contentum.com/check-demo/)** · [Launch post](https://contentum.com/blog/contentum-check-open-source/) · [Owner workflow](docs/owner-workflow.md) · [Roadmap](ROADMAP.md) · [Quick start](#quick-start) · [Web UI](#web-ui) · [Use with Claude, Cursor, n8n](#use-with-claude-cursor-and-n8n) · [GitHub Action](#github-action) · [Docker](#docker)
 
 ## Owner workflow
 
