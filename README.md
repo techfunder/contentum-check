@@ -237,6 +237,10 @@ hunters. If you know a passive signal that tells a domain owner something real, 
 
 Start with an issue: **New check proposal** for an idea, **False positive** when a check is wrong for your own domain.
 
+### Experts network
+
+Domain owners who run Contentum Check can ask for help fixing what it found. Independent security experts can join the network and receive those requests: https://contentum.com/experts/ . Official operator profiles (Alex Galert and Contentum) are listed and do not take referred fix work. Terms (version 2026-12-06) set the referral fee at 20% of the net amount (excluding VAT) of the first invoice to an owner who reached you through the network: https://contentum.com/experts/terms . PQC (post-quantum) skills are a featured track; see [docs/PQC.md](docs/PQC.md) and the PQC section in [CONTRIBUTING.md](CONTRIBUTING.md). A free 10-module PQC Security Course is at https://contentum.com/pqccourse/ . The scanner itself stays passive and never sends anything.
+
 ### Check authors
 
 | Check | Author |
