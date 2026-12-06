@@ -20,4 +20,14 @@ function reportLink(base, r) {
   return base + '/fix?' + q.toString();
 }
 
-module.exports = { webPath, reportUrl, reportLink };
+// New helper: produce a small, structured summary of open findings for callers that need to construct
+// hand-off payloads or links. Returns { open: [findingObject], ids: [id,...], groups: [group,...], count: N }
+function summarizeReport(r) {
+  if (!r || !Array.isArray(r.findings)) return { open: [], ids: [], groups: [], count: 0 };
+  const open = (r.findings || []).filter(f => f && f.status !== 'pass');
+  const ids = open.map(f => f.id);
+  const groups = [...new Set(open.map(f => f.group).filter(Boolean))];
+  return { open, ids, groups, count: open.length };
+}
+
+module.exports = { webPath, reportUrl, reportLink, summarizeReport };
