@@ -1,6 +1,6 @@
 {
   "name": "contentum-check",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "mcpName": "io.github.techfunder/contentum-check",
   "description": "Passive PQC Security Check of one domain: post-quantum readiness (ML-KEM key exchange, certificate algorithms) plus external security checks and the owner report. CLI, web UI, MCP server and A2A agent. Node core only.",
   "license": "MIT",

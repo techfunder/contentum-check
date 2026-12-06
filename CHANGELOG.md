@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.13.1
+- fixhub: add helper to summarise open findings for hand-off (#22)
+
 ## Unreleased
 - CONTRIBUTING.md: how to extend the PQC readiness checks (`pqc_kex`, `pqc_cert`, `pqc_ssh` in `src/pqc.js`).
   Docs only; see [docs/PQC.md](docs/PQC.md).
