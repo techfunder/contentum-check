@@ -67,7 +67,7 @@ button { font-family: var(--sans); cursor: pointer; }
 .findings { flex: 1; min-width: 0; }
 .fgroup { margin: 0 0 40px; }
 .fgroup h3 { margin: 0 0 12px; font: 400 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.fgroup.fail h3 { color: var(--signal-deep); } .fgroup.warn h3 { color: var(--warn); } .fgroup.pass h3 { color: var(--ok); }
+.fgroup.pqc h3 { color: var(--ok); } .fgroup.fail h3 { color: var(--signal-deep); } .fgroup.warn h3 { color: var(--warn); } .fgroup.pass h3 { color: var(--ok); }
 .f { display: flex; gap: 24px; padding: 14px 0; border-top: 1px solid var(--hair); }
 .fgroup:last-child .f:last-child { border-bottom: 1px solid var(--hair); }
 .f .st { width: 48px; flex-shrink: 0; font: 500 12px/22px var(--mono); text-transform: uppercase; }

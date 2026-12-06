@@ -145,5 +145,12 @@
  "web.err.unreach": "No se pudo contactar con el servicio. Inténtelo de nuevo en un momento.",
  "web.gradeof": "{domain}: nota {grade}",
  "web.entext": "Los detalles de los hallazgos se muestran en inglés.",
- "r.getfix": "Que lo arreglen"
+ "r.getfix": "Que lo arreglen",
+ "f.pqc_kex.title": "Intercambio de claves poscuántico (TLS)",
+ "f.pqc_cert.title": "Algoritmos poscuánticos del certificado",
+ "f.pqc_ssh.title": "Intercambio de claves poscuántico (SSH)",
+ "cli.pqc": "Preparación PQC {score}/100, nota {grade}",
+ "r.pqc": "Preparación poscuántica (PQC)",
+ "r.pqc.note": "Se puntúa por separado y no cambia la puntuación principal. El NIST declara obsoletos RSA y los algoritmos de curva elíptica después de 2030 y los prohíbe después de 2035 (NIST IR 8547). La hoja de ruta de la UE pide empezar la transición antes de finales de 2026 y migrar los sistemas de alto riesgo antes de finales de 2030.",
+ "web.pqc": "Preparación PQC"
 }

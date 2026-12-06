@@ -135,5 +135,12 @@
  "web.err.unreach": "De checkdienst is niet bereikbaar. Probeer het zo opnieuw.",
  "web.gradeof": "{domain}: cijfer {grade}",
  "web.entext": "Details van bevindingen worden in het Engels getoond.",
- "r.getfix": "Laat dit oplossen"
+ "r.getfix": "Laat dit oplossen",
+ "f.pqc_kex.title": "Post-kwantum sleuteluitwisseling (TLS)",
+ "f.pqc_cert.title": "Post-kwantum certificaatalgoritmen",
+ "f.pqc_ssh.title": "Post-kwantum sleuteluitwisseling (SSH)",
+ "cli.pqc": "PQC-gereedheid {score}/100, cijfer {grade}",
+ "r.pqc": "Post-kwantum gereedheid (PQC)",
+ "r.pqc.note": "Apart beoordeeld; verandert de hoofdscore niet. NIST verklaart RSA en elliptische-curve-algoritmen na 2030 verouderd en verbiedt ze na 2035 (NIST IR 8547). De EU-roadmap vraagt de overstap uiterlijk eind 2026 te starten en systemen met hoog risico uiterlijk eind 2030 om te zetten.",
+ "web.pqc": "PQC-gereedheid"
 }

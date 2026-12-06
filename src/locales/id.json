@@ -135,5 +135,12 @@
  "web.err.unreach": "Layanan pemeriksaan tidak dapat dihubungi. Coba lagi sebentar lagi.",
  "web.gradeof": "{domain}: nilai {grade}",
  "web.entext": "Detail temuan ditampilkan dalam bahasa Inggris.",
- "r.getfix": "Minta perbaikan"
+ "r.getfix": "Minta perbaikan",
+ "f.pqc_kex.title": "Pertukaran kunci pascakuantum (TLS)",
+ "f.pqc_cert.title": "Algoritme pascakuantum sertifikat",
+ "f.pqc_ssh.title": "Pertukaran kunci pascakuantum (SSH)",
+ "cli.pqc": "Kesiapan PQC {score}/100, nilai {grade}",
+ "r.pqc": "Kesiapan pascakuantum (PQC)",
+ "r.pqc.note": "Dinilai terpisah dan tidak mengubah skor utama. NIST menghentikan RSA dan algoritme kurva eliptik setelah 2030 dan melarangnya setelah 2035 (NIST IR 8547). Peta jalan UE meminta transisi dimulai paling lambat akhir 2026 dan sistem berisiko tinggi dipindahkan paling lambat akhir 2030.",
+ "web.pqc": "Kesiapan PQC"
 }

@@ -35,7 +35,7 @@ function agentCard(base, apiPrefix) {
   const root = String(base || 'http://127.0.0.1:8787').replace(/\/+$/, '');
   return {
     name: 'CONTENTUM Check',
-    description: 'Passive, outside-in security check of one public domain: TLS certificate and protocol, security headers, SPF, DMARC, MTA-STS, TLS-RPT, CAA and security.txt. ' +
+    description: 'Passive, outside-in PQC Security Check of one public domain: post-quantum readiness (ML-KEM key exchange, certificate algorithms) with its own score, plus TLS certificate and protocol, security headers, SPF, DMARC, MTA-STS, TLS-RPT, CAA and security.txt. ' +
       'Returns a score, a grade and findings with severity, plain-English explanation and fix hint in a stable JSON schema. No port scan, no login attempts, no payloads; private and internal targets are refused.',
     supportedInterfaces: [
       { url: root + (apiPrefix || '/a2a'), protocolBinding: 'JSONRPC', protocolVersion: A2A_VERSION },

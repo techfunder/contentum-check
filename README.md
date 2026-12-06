@@ -1,4 +1,4 @@
-# CONTENTUM Check
+# CONTENTUM Check: PQC Security Check
 
 [![Contentum Check MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/techfunder/contentum-check/badges/score.svg)](https://glama.ai/mcp/servers/techfunder/contentum-check)
 
@@ -14,6 +14,27 @@
     <img src="docs/img/hero-light.png" alt="CONTENTUM Check web UI for example.com: grade D, 59 out of 100, with Fix-first findings and the owner report">
   </picture>
 </a>
+
+## Post-quantum readiness first (new in 1.13)
+
+Every run now starts with a **post-quantum (PQC) readiness** section, then all existing checks unchanged. It shows whether the
+server picks the hybrid ML-KEM key exchange (X25519MLKEM768, NIST FIPS 203) when a client offers it, and which signature and
+key algorithms the certificate chain uses (RSA, ECDSA, ML-DSA), with its own score. NIST IR 8547 deprecates RSA and ECC after
+2030 and disallows them after 2035; the EU roadmap asks to start the transition by the end of 2026. Passive: one extra
+ClientHello, closed after the server's first reply. Details: [docs/PQC.md](docs/PQC.md).
+
+```
+cloudflare.com  PQC readiness 88/100, grade B
+  WARN low      pqc     pqc_cert  ECDSA P-256, ecdsa-with-SHA256
+  PASS info     pqc     pqc_kex   TLSv1.3 X25519MLKEM768
+
+github.com  PQC readiness 50/100, grade D
+  WARN medium   pqc     pqc_kex   TLSv1.3 x25519
+  WARN low      pqc     pqc_cert  ECDSA P-256, ecdsa-with-SHA256
+```
+
+Optional, CLI only: `--ssh HOST` also reads the SSH key exchange list of a host of the domain (mlkem768x25519-sha256,
+sntrup761x25519-sha512).
 
 ## Find the security gaps. Help the owner fix them. Get paid.
 
@@ -117,7 +138,7 @@ Tagged releases are published to `ghcr.io/techfunder/contentum-check`.
 ## About
 
 A passive, outside-in security check of one domain, for people, businesses and AI agents: CLI, web UI, MCP server and A2A agent, plus the owner workflow above. It looks only at what every visitor and every mail server already sees:
-DNS records, one TLS handshake, the response headers of the start page, and `security.txt`. The contact discovery adds one public RDAP lookup at the registry of the domain's TLD (not at the domain itself).
+DNS records, one TLS handshake, the response headers of the start page, and `security.txt`, plus one TLS ClientHello that shows which key exchange the server picks (post-quantum readiness). The contact discovery adds one public RDAP lookup at the registry of the domain's TLD (not at the domain itself).
 
 No port scan. No login attempts. No payloads. No exploitation. Node core only, zero dependencies.
 
@@ -128,6 +149,7 @@ No port scan. No login attempts. No payloads. No exploitation. Node core only, z
 
 | Group | Checks |
 |---|---|
+| PQC (own score, shown first) | post-quantum key exchange in TLS (ML-KEM hybrids, Kyber draft, TLS 1.3 support), certificate chain algorithms, key sizes and expiry (RSA, ECDSA, ML-DSA, SLH-DSA), SSH key exchange with `--ssh HOST`. See [docs/PQC.md](docs/PQC.md) |
 | TLS | certificate validity and expiry, TLS version, legacy TLS 1.0/1.1 accepted, plain HTTP redirects to HTTPS |
 | Headers | HSTS, Content-Security-Policy, X-Frame-Options / frame-ancestors, X-Content-Type-Options, Referrer-Policy, version disclosure in `Server` / `X-Powered-By`, cookie flags (Secure, HttpOnly), Permissions-Policy (community check) |
 | Mail | SPF (present, single record, sane `all`), DMARC (present, policy), MTA-STS and TLS-RPT announcement records (only for domains that receive mail) |

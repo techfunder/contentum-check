@@ -135,5 +135,12 @@
  "web.err.unreach": "Kontrolltjänsten gick inte att nå. Försök igen om en stund.",
  "web.gradeof": "{domain}: betyg {grade}",
  "web.entext": "Detaljer om resultaten visas på engelska.",
- "r.getfix": "Få detta åtgärdat"
+ "r.getfix": "Få detta åtgärdat",
+ "f.pqc_kex.title": "Postkvantsäkert nyckelutbyte (TLS)",
+ "f.pqc_cert.title": "Postkvantsäkra certifikatalgoritmer",
+ "f.pqc_ssh.title": "Postkvantsäkert nyckelutbyte (SSH)",
+ "cli.pqc": "PQC-beredskap {score}/100, betyg {grade}",
+ "r.pqc": "Postkvantberedskap (PQC)",
+ "r.pqc.note": "Poängsätts separat och ändrar inte huvudpoängen. NIST fasar ut RSA och elliptiska kurvor efter 2030 och förbjuder dem efter 2035 (NIST IR 8547). EU:s färdplan vill att övergången startar senast i slutet av 2026 och att högrisksystem flyttas senast i slutet av 2030.",
+ "web.pqc": "PQC-beredskap"
 }

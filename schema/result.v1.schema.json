@@ -52,7 +52,24 @@
       "required": ["provider", "url", "note"],
       "properties": { "provider": { "type": "string" }, "url": { "type": "string" }, "note": { "type": "string" } }
     },
-    "scope": { "type": "string", "description": "What the check looked at and what it never does." }
+    "scope": { "type": "string", "description": "What the check looked at and what it never does." },
+    "pqc": {
+      "type": "object",
+      "description": "Post-quantum readiness section (optional, since 1.13.0). Scored on its own; its findings are not part of findings[], summary or score.",
+      "required": ["score", "grade", "keyExchange", "certificates", "findings"],
+      "properties": {
+        "score": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "description": "Weighted PQC readiness score (key exchange 3, certificates 1, SSH 1 when checked)." },
+        "grade": { "enum": ["A", "B", "C", "D", "E", null], "description": "Same thresholds as the main grade." },
+        "keyExchange": { "type": "object", "description": "TLS version and key-exchange group the server picked when ML-KEM groups were offered first." },
+        "certificates": { "type": "array", "items": { "type": "object" }, "description": "Leaf first: subject, issuer, notAfter, keyAlg, keyBits, curve, sigAlg, selfSigned, quantumSafe, weak." },
+        "leaf": { "type": ["object", "null"] },
+        "ssh": { "type": ["object", "null"], "description": "Only when an SSH host was given (CLI --ssh)." },
+        "summary": { "type": "object" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } },
+        "note": { "type": "string" },
+        "references": { "type": "array", "items": { "type": "string" } }
+      }
+    }
   },
   "$defs": {
     "finding": {
@@ -60,7 +77,7 @@
       "required": ["id", "group", "status", "severity", "title", "explanation", "fix", "references", "deeperScan", "data"],
       "properties": {
         "id": {
-          "enum": ["tls_cert", "tls_version", "tls_legacy", "https_redirect", "hsts", "csp", "xfo", "xcto", "referrer", "disclosure", "cookies", "security_txt", "spf", "dmarc", "mta_sts", "tls_rpt", "caa", "permissions_policy"],
+          "enum": ["tls_cert", "tls_version", "tls_legacy", "https_redirect", "hsts", "csp", "xfo", "xcto", "referrer", "disclosure", "cookies", "security_txt", "spf", "dmarc", "mta_sts", "tls_rpt", "caa", "permissions_policy", "pqc_kex", "pqc_cert", "pqc_ssh"],
           "description": "Stable check id. New ids may be added in minor versions, so consumers should tolerate unknown ids."
         },
         "group": { "enum": ["tls", "headers", "mail", "org"] },

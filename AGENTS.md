@@ -24,6 +24,7 @@ Layout:
 | Path | Purpose |
 |---|---|
 | `src/check.js` | the passive checks, `run(domain)` returns raw checks |
+| `src/pqc.js` | post-quantum readiness: ClientHello probe, certificate algorithm parser, SSH KEXINIT, PQC score |
 | `src/findings.js` | finding catalog (title, severity, explanation, fix, references) and `report()` for the stable format |
 | `src/ownerreport.js`, `src/impact.js` | owner report (md, html) and the business impact text of every finding |
 | `src/pack.js` | the one-command pack (result.json, report.md, report.html) |
@@ -49,7 +50,7 @@ Conventions:
 
 ## Hard constraints (a change that breaks one is rejected)
 
-1. Passive only: DNS lookups, one TLS handshake, plain GET requests for the start page and `security.txt`. No port scanning, crawling, brute forcing, authentication attempts, payloads or exploitation.
+1. Passive only: DNS lookups, one TLS handshake, plain GET requests for the start page and `security.txt`, one TLS ClientHello closed after the server's first reply (PQC key exchange, `src/pqc.js`), and the SSH version exchange only with the explicit CLI flag `--ssh`. No port scanning, crawling, brute forcing, authentication attempts, payloads or exploitation.
 2. Never contact private, loopback, link-local, CGNAT, documentation or multicast addresses; keep rejecting IP literals and internal-looking names.
 3. No secrets, tokens or credentials in the repository, tests or logs.
 4. No invented data. Example output in docs comes from real runs only; test fixtures stay in `test/`.

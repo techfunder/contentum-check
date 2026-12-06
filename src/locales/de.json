@@ -145,5 +145,12 @@
  "web.err.unreach": "Der Prüfdienst ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
  "web.gradeof": "{domain}: Note {grade}",
  "web.entext": "Details zu den Befunden werden auf Englisch angezeigt.",
- "r.getfix": "Jetzt beheben lassen"
+ "r.getfix": "Jetzt beheben lassen",
+ "f.pqc_kex.title": "Post-Quanten-Schlüsselaustausch (TLS)",
+ "f.pqc_cert.title": "Post-Quanten-Zertifikatsalgorithmen",
+ "f.pqc_ssh.title": "Post-Quanten-Schlüsselaustausch (SSH)",
+ "cli.pqc": "PQC-Bereitschaft {score}/100, Note {grade}",
+ "r.pqc": "Post-Quanten-Bereitschaft (PQC)",
+ "r.pqc.note": "Wird separat bewertet und ändert die Hauptpunktzahl nicht. NIST stuft RSA und Elliptische-Kurven-Verfahren nach 2030 als veraltet ein und untersagt sie nach 2035 (NIST IR 8547). Die EU-Roadmap verlangt den Start der Umstellung bis Ende 2026 und die Umstellung von Hochrisikosystemen bis Ende 2030.",
+ "web.pqc": "PQC-Bereitschaft"
 }

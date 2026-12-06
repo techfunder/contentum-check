@@ -36,7 +36,8 @@ const INVALID_DOMAIN = 'Not a public domain name. Pass a registered domain such 
 function summaryText(r) {
   if (r.error) return `${r.domain}: ${r.status}. ${r.error.message}`;
   const top = r.findings.filter(f => f.status !== 'pass').slice(0, 3).map(f => `${f.id} (${f.severity})`);
-  return `${r.domain}: score ${r.score}/100, grade ${r.grade}. ${r.summary.fail} fail, ${r.summary.warn} warn, ${r.summary.pass} pass.` +
+  const pq = r.pqc && r.pqc.score != null ? ` PQC readiness ${r.pqc.score}/100, grade ${r.pqc.grade}${r.pqc.keyExchange && r.pqc.keyExchange.group ? ` (key exchange ${r.pqc.keyExchange.group})` : ''}.` : '';
+  return `${r.domain}:${pq} score ${r.pqc ? 'of all checks ' : ''}${r.score}/100, grade ${r.grade}. ${r.summary.fail} fail, ${r.summary.warn} warn, ${r.summary.pass} pass.` +
     (top.length ? ` Top issues: ${top.join(', ')}.` : ' No open issues.');
 }
 
