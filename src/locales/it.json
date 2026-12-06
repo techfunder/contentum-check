@@ -135,5 +135,12 @@
  "web.err.unreach": "Impossibile raggiungere il servizio. Riprova tra un momento.",
  "web.gradeof": "{domain}: voto {grade}",
  "web.entext": "I dettagli dei rilievi sono mostrati in inglese.",
- "r.getfix": "Fallo sistemare"
+ "r.getfix": "Fallo sistemare",
+ "f.pqc_kex.title": "Scambio di chiavi post-quantistico (TLS)",
+ "f.pqc_cert.title": "Algoritmi post-quantistici del certificato",
+ "f.pqc_ssh.title": "Scambio di chiavi post-quantistico (SSH)",
+ "cli.pqc": "Prontezza PQC {score}/100, voto {grade}",
+ "r.pqc": "Prontezza post-quantistica (PQC)",
+ "r.pqc.note": "Valutata a parte, non cambia il punteggio principale. Il NIST depreca RSA e gli algoritmi a curve ellittiche dopo il 2030 e li vieta dopo il 2035 (NIST IR 8547). La roadmap UE chiede di avviare la transizione entro la fine del 2026 e di migrare i sistemi ad alto rischio entro la fine del 2030.",
+ "web.pqc": "Prontezza PQC"
 }

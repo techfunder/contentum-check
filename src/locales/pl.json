@@ -135,5 +135,12 @@
  "web.err.unreach": "Nie można połączyć się z usługą. Spróbuj ponownie za chwilę.",
  "web.gradeof": "{domain}: ocena {grade}",
  "web.entext": "Szczegóły ustaleń są wyświetlane po angielsku.",
- "r.getfix": "Napraw to"
+ "r.getfix": "Napraw to",
+ "f.pqc_kex.title": "Postkwantowa wymiana kluczy (TLS)",
+ "f.pqc_cert.title": "Postkwantowe algorytmy certyfikatu",
+ "f.pqc_ssh.title": "Postkwantowa wymiana kluczy (SSH)",
+ "cli.pqc": "Gotowość PQC {score}/100, ocena {grade}",
+ "r.pqc": "Gotowość postkwantowa (PQC)",
+ "r.pqc.note": "Oceniana osobno, nie zmienia głównego wyniku. NIST wycofuje RSA i algorytmy krzywych eliptycznych po 2030 r. i zakazuje ich po 2035 r. (NIST IR 8547). Mapa drogowa UE zaleca rozpoczęcie przejścia do końca 2026 r. i migrację systemów wysokiego ryzyka do końca 2030 r.",
+ "web.pqc": "Gotowość PQC"
 }

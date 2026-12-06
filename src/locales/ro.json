@@ -135,5 +135,12 @@
  "web.err.unreach": "Serviciul de verificare nu poate fi contactat. Încercați din nou peste câteva momente.",
  "web.gradeof": "{domain}: nota {grade}",
  "web.entext": "Detaliile constatărilor sunt afișate în engleză.",
- "r.getfix": "Remediază asta"
+ "r.getfix": "Remediază asta",
+ "f.pqc_kex.title": "Schimb de chei post-cuantic (TLS)",
+ "f.pqc_cert.title": "Algoritmi post-cuantici ai certificatului",
+ "f.pqc_ssh.title": "Schimb de chei post-cuantic (SSH)",
+ "cli.pqc": "Pregătire PQC {score}/100, notă {grade}",
+ "r.pqc": "Pregătire post-cuantică (PQC)",
+ "r.pqc.note": "Se punctează separat și nu schimbă scorul principal. NIST declară învechite RSA și algoritmii pe curbe eliptice după 2030 și le interzice după 2035 (NIST IR 8547). Foaia de parcurs a UE cere începerea tranziției până la sfârșitul lui 2026 și migrarea sistemelor cu risc ridicat până la sfârșitul lui 2030.",
+ "web.pqc": "Pregătire PQC"
 }

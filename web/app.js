@@ -56,6 +56,10 @@
     $('r-meta').style.whiteSpace = 'pre-line';
     const box = $('findings'); box.textContent = '';
     const by = s => r.findings.filter(f => f.status === s);
+    if (r.pqc && r.pqc.findings && r.pqc.findings.length) {   // post-quantum readiness first, then every existing check
+      const pg = group('pqc', tr('web.pqc', null, 'PQC readiness') + (r.pqc.score != null ? ' ' + r.pqc.score + '/100 · ' + r.pqc.grade : ''), r.pqc.findings, true);
+      if (pg) { pg.querySelector('h3').textContent = pg.querySelector('h3').textContent.replace(/ · \d+$/, ''); box.appendChild(pg); }
+    }
     [group('fail', tr('web.fixfirst', null, 'Fix first'), by('fail'), true), group('warn', tr('web.worth', null, 'Worth fixing'), by('warn'), false), group('pass', tr('web.passing', null, 'Passing'), by('pass'), false)].forEach(n => n && box.appendChild(n));
     $('intro').hidden = true; $('result').hidden = false; $('entext').hidden = lang === 'en'; document.title = tr('web.gradeof', { domain: r.domain, grade: r.grade }, '{domain}: grade {grade}') + ' · CONTENTUM Check';
     showFix(r);

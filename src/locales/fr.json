@@ -145,5 +145,12 @@
  "web.err.unreach": "Le service de vérification est injoignable. Réessayez dans un instant.",
  "web.gradeof": "{domain} : note {grade}",
  "web.entext": "Le détail des constats est affiché en anglais.",
- "r.getfix": "Faire corriger"
+ "r.getfix": "Faire corriger",
+ "f.pqc_kex.title": "Échange de clés post-quantique (TLS)",
+ "f.pqc_cert.title": "Algorithmes post-quantiques du certificat",
+ "f.pqc_ssh.title": "Échange de clés post-quantique (SSH)",
+ "cli.pqc": "Préparation PQC {score}/100, note {grade}",
+ "r.pqc": "Préparation post-quantique (PQC)",
+ "r.pqc.note": "Noté séparément, sans effet sur le score principal. Le NIST déprécie RSA et les algorithmes à courbes elliptiques après 2030 et les interdit après 2035 (NIST IR 8547). La feuille de route de l'UE demande de lancer la transition d'ici fin 2026 et de migrer les systèmes à haut risque d'ici fin 2030.",
+ "web.pqc": "Préparation PQC"
 }

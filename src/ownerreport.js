@@ -51,6 +51,12 @@ function model(r, opts) {
     m.overview = `${t('err.error')} ${m.errorText}`.trim(); m.items = []; m.technical = []; m.passed = []; return m;
   }
   m.overview = overview(r, t);
+  // post-quantum readiness section, shown first; finding texts come from the English result format like the rest
+  if (r.pqc) {
+    m.pqc = { score: r.pqc.score, grade: r.pqc.grade, refs: r.pqc.references || [],
+      items: (r.pqc.findings || []).map(f => ({ id: f.id, title: loc.title(f), status: f.status, severity: f.severity, found: f.explanation, fix: f.status === 'pass' ? '' : f.fix })) };
+    if (t.lang !== 'en' && m.pqc.items.length) loc.st.english = true;
+  }
   const open = r.findings.filter(f => f.status !== 'pass')
     .sort((a, b) => RANK[b.severity] - RANK[a.severity] || (a.status === b.status ? 0 : a.status === 'fail' ? -1 : 1));
   m.items = open.map(f => {
@@ -87,6 +93,15 @@ function markdown(m) {
   const t = m.t, L = [];
   L.push(`# ${t('r.title', { domain: m.domain })}`, '');
   L.push(metaParts(m, g => `**${g}**`).join(' · '), '');
+  if (m.pqc) {
+    L.push(`## ${t('r.pqc')}`, '');
+    if (m.pqc.score != null) L.push(`**${t('cli.pqc', { score: m.pqc.score, grade: m.pqc.grade })}**`, '');
+    for (const i of m.pqc.items) {
+      L.push(`- **${i.title}** (${t('st.' + i.status)}, ${t('sev.' + i.severity)}): ${one(i.found)}`);
+      if (i.fix) L.push(`  ${t('r.f.todo')}: ${one(i.fix)}`);
+    }
+    L.push('', t('r.pqc.note'), '', `${t('r.refs')}: ` + m.pqc.refs.join(', '), '');
+  }
   L.push(`## ${t('r.plain')}`, '', m.overview, '');
   if (m.items.length) {
     L.push(t('r.counts', m.counts), '');
@@ -137,6 +152,15 @@ function html(m) {
     `<title>${esc(t('r.title', { domain: m.domain }))}</title><meta name="robots" content="noindex"><style>${CSS}</style></head><body>`);
   H.push(`<h1>${esc(t('r.title', { domain: m.domain }))}</h1>`,
     `<p class="meta">${metaParts({ t, date: esc(m.date), grade: m.grade, score: esc(m.score), brand: m.brand && esc(m.brand) }, g => `<span class="grade">${esc(g)}</span>`).join(' · ')}</p>`);
+  if (m.pqc) {
+    H.push(`<h2>${esc(t('r.pqc'))}</h2>`);
+    if (m.pqc.score != null) H.push(`<p><span class="grade">${esc(m.pqc.grade)}</span> ${esc(t('cli.pqc', { score: m.pqc.score, grade: m.pqc.grade }))}</p>`);
+    for (const i of m.pqc.items) {
+      H.push(`<div class="card"><h3>${esc(i.title)}<span class="sev ${esc(i.status === 'pass' ? 'info' : i.severity)}">${esc(t('st.' + i.status))} · ${esc(t('sev.' + i.severity))}</span></h3><p>${code(one(i.found))}</p>` +
+        (i.fix ? `<p><b>${esc(t('r.f.todo'))}:</b> ${code(one(i.fix))}</p>` : '') + '</div>');
+    }
+    H.push(`<p class="note">${esc(t('r.pqc.note'))}</p>`, `<p class="note">${esc(t('r.refs'))}: ` + m.pqc.refs.map(u => `<a href="${esc(u)}" rel="noopener">${esc(u)}</a>`).join(', ') + '</p>');
+  }
   H.push(`<h2>${esc(t('r.plain'))}</h2>`, `<p>${esc(m.overview)}</p>`);
   if (m.items.length) {
     H.push(`<p class="note">${esc(t('r.counts', m.counts))}</p>`);

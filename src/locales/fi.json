@@ -135,5 +135,12 @@
  "web.err.unreach": "Tarkistuspalveluun ei saatu yhteyttä. Yritä hetken päästä uudelleen.",
  "web.gradeof": "{domain}: arvosana {grade}",
  "web.entext": "Havaintojen tiedot näytetään englanniksi.",
- "r.getfix": "Korjauta tämä"
+ "r.getfix": "Korjauta tämä",
+ "f.pqc_kex.title": "Kvanttiturvallinen avaintenvaihto (TLS)",
+ "f.pqc_cert.title": "Varmenteen kvanttiturvalliset algoritmit",
+ "f.pqc_ssh.title": "Kvanttiturvallinen avaintenvaihto (SSH)",
+ "cli.pqc": "PQC-valmius {score}/100, arvosana {grade}",
+ "r.pqc": "Kvanttiturvallisuusvalmius (PQC)",
+ "r.pqc.note": "Pisteytetään erikseen, eikä se muuta pääpisteitä. NIST poistaa RSA:n ja elliptisten käyrien algoritmit suosituksista vuoden 2030 jälkeen ja kieltää ne vuoden 2035 jälkeen (NIST IR 8547). EU:n tiekartta edellyttää siirtymän aloittamista vuoden 2026 loppuun mennessä ja korkean riskin järjestelmien siirtämistä vuoden 2030 loppuun mennessä.",
+ "web.pqc": "PQC-valmius"
 }

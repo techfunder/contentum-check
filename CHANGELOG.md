@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.0
+- PQC Security Check: every result now starts with a post-quantum readiness section (`pqc` in the JSON, before `findings`; first in the CLI, owner report and web UI), with its own score and grade. All existing checks, the main score, `findings`, `summary` counts, `topIssues` and exit codes are unchanged.
+- `pqc_kex`: one passive TLS ClientHello that offers ML-KEM first (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM, then the pre-standard X25519Kyber768Draft00 and classical groups) with an empty key_share; the HelloRetryRequest shows the group the server picks. Pass for ML-KEM, warn for classical-only TLS 1.3 or the Kyber draft, fail without TLS 1.3. Works on Node 18 and newer, independent of the local OpenSSL.
+- `pqc_cert`: signature and public-key algorithm, key size and expiry of every certificate the server sent (RSA, RSA-PSS, ECDSA, Ed25519, ML-DSA, SLH-DSA). Warn for classical algorithms (the normal state today), fail for SHA-1/MD5 signatures or keys below RSA 2048 / ECDSA 256.
+- `pqc_ssh` (CLI only, opt-in `--ssh HOST`, host must be the domain or a subdomain): reads the SSH server's key exchange list; pass for mlkem768x25519-sha256 or sntrup761x25519-sha512.
+- References: NIST FIPS 203, 204, 205, NIST IR 8547, the IETF hybrid ML-KEM draft for TLS and the EU PQC roadmap. New docs: `docs/PQC.md`. PQC titles and section texts in all 26 languages. Schema 1.x stays compatible: optional `pqc` and `summary.pqc`, three new ids.
+
 ## 1.12.4
 - Handle invalid TLS validTo dates and expose helper (#17)
 

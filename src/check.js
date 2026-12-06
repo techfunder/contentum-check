@@ -12,13 +12,17 @@ const { Resolver } = require('dns').promises;
 const tls = require('tls'), http = require('http'), https = require('https'), net = require('net');
 
 const software = require('./software');
+const pqc = require('./pqc');
 const UA = 'CONTENTUM-Check/1.0 (+https://contentum.com/check/)';
 const T = 7000;
 const R = new Resolver({ timeout: 3000, tries: 2 });
 const WEIGHTS = { tls_cert: 3, tls_version: 2, tls_legacy: 2, https_redirect: 2, hsts: 2, csp: 1, xfo: 1, xcto: 1, referrer: 0.5, disclosure: 1, cookies: 1,
-  security_txt: 1, spf: 2, dmarc: 3, mta_sts: 1, tls_rpt: 0.5, caa: 0.5 };
+  security_txt: 1, spf: 2, dmarc: 3, mta_sts: 1, tls_rpt: 0.5, caa: 0.5,
+  // post-quantum readiness (src/pqc.js): weight 0, reported in its own section with its own score, so the main score stays comparable
+  pqc_kex: 0, pqc_cert: 0, pqc_ssh: 0 };
 const GROUP = { tls_cert: 'tls', tls_version: 'tls', tls_legacy: 'tls', https_redirect: 'tls', hsts: 'headers', csp: 'headers', xfo: 'headers', xcto: 'headers',
-  referrer: 'headers', disclosure: 'headers', cookies: 'headers', spf: 'mail', dmarc: 'mail', mta_sts: 'mail', tls_rpt: 'mail', security_txt: 'org', caa: 'org' };
+  referrer: 'headers', disclosure: 'headers', cookies: 'headers', spf: 'mail', dmarc: 'mail', mta_sts: 'mail', tls_rpt: 'mail', security_txt: 'org', caa: 'org',
+  pqc_kex: 'tls', pqc_cert: 'tls', pqc_ssh: 'tls' };
 const CORE_IDS = Object.freeze(Object.keys(WEIGHTS));
 // community checks (src/checks/, docs/CHECKS.md) evaluate the evidence below and never make requests themselves
 const community = require('./checks');
@@ -80,7 +84,7 @@ function tlsRptRecord(txts) {
   return { found: true, rua: /;\s*rua\s*=\s*(mailto:|https:)\S+/i.test(r) };
 }
 
-function tlsProbe(ip, host, extra) {
+function tlsProbe(ip, host, extra, withChain) {
   return new Promise(resolve => {
     let done = false, s = null;
     const fin = v => { if (done) return; done = true; resolve(v); try { if (s) s.destroy(); } catch (e) { /* closed */ } };
@@ -88,12 +92,19 @@ function tlsProbe(ip, host, extra) {
       s = tls.connect(Object.assign({ host: ip, port: 443, servername: host, rejectUnauthorized: false, timeout: T }, extra || {}), () => {
         const c = s.getPeerCertificate() || {};
         fin({ ok: true, authorized: s.authorized, error: s.authorizationError ? String(s.authorizationError) : '', protocol: s.getProtocol() || '',
-          validTo: c.valid_to || '', issuer: String((c.issuer && (c.issuer.O || c.issuer.CN)) || '').slice(0, 80) });
+          validTo: c.valid_to || '', issuer: String((c.issuer && (c.issuer.O || c.issuer.CN)) || '').slice(0, 80), chain: withChain ? chainDer(s) : undefined });
       });
     } catch (e) { return fin({ ok: false, local: true, error: e.code || e.message }); }
     s.on('error', e => fin({ ok: false, error: e.code || e.message }));
     s.on('timeout', () => fin({ ok: false, error: 'timeout' }));
   });
+}
+
+// DER of the certificates the handshake produced, leaf first (at most 5), for the PQC certificate check
+function chainDer(sock) {
+  const out = []; let c = sock.getPeerCertificate(true); const seen = new Set();
+  while (c && c.raw && out.length < 5 && !seen.has(c.fingerprint256)) { seen.add(c.fingerprint256); out.push(c.raw); c = c.issuerCertificate; }
+  return out;
 }
 
 function get(proto, ip, host, pathname, maxBody) {
@@ -158,7 +169,19 @@ function daysUntil(validTo, nowMs) {
   return Math.floor((parsed - now) / 864e5);
 }
 
-async function run(domain) {
+// the SSH host must be the checked domain or one of its subdomains and resolve to a public address
+async function sshTarget(input, domain) {
+  const raw = String(input || '').trim().toLowerCase().replace(/\.$/, '');
+  const h = raw === domain || raw.endsWith('.' + domain) ? raw : null;
+  if (!h || !/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/.test(h)) return { error: 'ssh host must be the domain or one of its subdomains' };
+  const a = await addr(h);
+  if (a.blocked) return { error: 'blocked' };
+  return a.ip ? { ip: a.ip, host: h } : { error: 'no address' };
+}
+
+// opts.ssh: a host name (the domain or one of its subdomains) whose SSH key exchange list is read; CLI opt-in only
+async function run(domain, opts) {
+  const o = opts || {};
   const t0 = Date.now();
   const out = { domain, host: domain, at: new Date().toISOString(), checks: [] };
   const add = (id, status, data) => out.checks.push({ id, group: GROUP[id], status, data: data || {} });
@@ -168,18 +191,22 @@ async function run(domain) {
   const mailP = Promise.all([R.resolveMx(domain).catch(() => []), R.resolveTxt(domain).catch(() => []), R.resolveTxt('_dmarc.' + domain).catch(() => []), R.resolveCaa(domain).catch(() => []),
     R.resolveTxt('_mta-sts.' + domain).catch(() => []), R.resolveTxt('_smtp._tls.' + domain).catch(() => [])]);
   const webP = a.ip ? Promise.all([
-    tlsProbe(a.ip, out.host),
+    tlsProbe(a.ip, out.host, null, true),
     tlsProbe(a.ip, out.host, { minVersion: 'TLSv1', maxVersion: 'TLSv1.1', ciphers: 'DEFAULT:@SECLEVEL=0' }),
     get('http', a.ip, out.host, '/', 0),
     home(a.ip, out.host, domain),
     get('https', a.ip, out.host, '/.well-known/security.txt', 16384),
+    pqc.kexProbe(a.ip, out.host),
   ]) : Promise.resolve(null);
-  const [mail, web] = await Promise.all([mailP, webP]);
+  const sshP = o.ssh ? sshTarget(o.ssh, domain).then(x => x.ip ? pqc.sshProbe(x.ip, x.host) : { ok: false, error: x.error }) : Promise.resolve(null);
+  const [mail, web, ssh] = await Promise.all([mailP, webP, sshP]);
   const [mx, txt, dm, caa, sts, rpt] = mail;
   if (!a.ip && !mx.length && !txt.length) return Object.assign(out, { error: 'nxdomain', ms: Date.now() - t0 });
 
   if (web) {
-    const [t, leg, plain, hm, sec] = web;
+    const [t, leg, plain, hm, sec, kex] = web;
+    // post-quantum readiness: its own section, never part of checks[] or the main score
+    out.pqc = pqc.assess({ kex, chain: t.ok ? t.chain : null, ssh });
     if (!t.ok) add('tls_cert', 'fail', { unreachable: true });
     else {
       // compute days robustly: null when no validTo or unparsable
@@ -240,12 +267,13 @@ async function run(domain) {
   for (const c of out.checks) { const w = WEIGHTS[c.id] !== undefined ? WEIGHTS[c.id] : 1; max += w; got += w * (c.status === 'pass' ? 1 : c.status === 'warn' ? 0.5 : 0); }
   out.score = max ? Math.round(100 * got / max) : 0;
   out.grade = out.score >= 90 ? 'A' : out.score >= 75 ? 'B' : out.score >= 60 ? 'C' : out.score >= 40 ? 'D' : 'E';
+  if (!out.pqc && ssh) out.pqc = pqc.assess({ ssh });
   out.web = !!a.ip; out.mx = mx.length > 0;
   out.ms = Date.now() - t0;
   return out;
 }
 
-module.exports = { normalize, run, WEIGHTS, GROUP, CORE_IDS, evidence, communityChecks, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get, daysUntil };
+module.exports = { normalize, run, sshTarget, WEIGHTS, GROUP, CORE_IDS, evidence, communityChecks, v4public, v6public, mtaStsRecord, tlsRptRecord, addr, get, daysUntil };
 
 if (require.main === module) {
   const d = normalize(process.argv[2]);

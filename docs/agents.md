@@ -26,6 +26,10 @@ Every interface returns the same JSON, described by [`schema/result.v1.schema.js
   `high`, `critical`), `title`, `explanation` (what it means for this domain), `fix` (what to change), `references`
   (standards), `deeperScan` (set when a permission-based scan adds information a passive check cannot) and `data` (raw values).
 - `deeperScans`: pointer to the hosted deeper scans at contentum.com.
+- `pqc` (since 1.13.0, before `findings`): post-quantum readiness with its own `score` and `grade`, `keyExchange` (TLS version
+  and the group the server picked when ML-KEM was offered first), `certificates` (algorithms, key sizes, expiry), `findings`
+  (`pqc_kex`, `pqc_cert`, `pqc_ssh`, same format as above), `note` and `references`. Also `summary.pqc`. PQC findings do not
+  change `findings`, `summary` counts, `topIssues` or the main score. Details: [PQC.md](PQC.md).
 
 Stability: schema 1.x only adds optional fields and new finding ids. Ignore unknown fields and unknown ids. A breaking change
 becomes schema 2.0 in a new file. The keys inside `data` are not part of the promise.
@@ -119,7 +123,8 @@ Explain a finding: `{"text": "explain dmarc"}` or `{"data": {"skill": "explain-f
 
 ## Safety model
 
-- Passive: DNS, one TLS handshake, plain GET requests for the start page and `security.txt`.
+- Passive: DNS, one TLS handshake, plain GET requests for the start page and `security.txt`, and one TLS ClientHello closed
+  after the server's first reply (post-quantum key exchange).
 - Inputs that are IP addresses, `localhost` or internal-looking names are rejected; names that resolve only to non-public
   addresses are refused with `status: blocked`.
 - No telemetry, no state beyond an in-memory list of the last 200 A2A tasks.

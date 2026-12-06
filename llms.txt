@@ -1,6 +1,6 @@
 # CONTENTUM Check
 
-> Free, passive, outside-in security check of one public domain, built for people and AI agents. Looks only at DNS records, one TLS handshake, the start-page response headers and security.txt. No port scan, no login attempts, no payloads. Refuses private and internal targets. Node core only, zero dependencies, MIT. Owner: Techfunder World AG.
+> Free, passive, outside-in PQC Security Check of one public domain: post-quantum readiness (ML-KEM key exchange, certificate algorithms, own score) first, then all security checks, built for people and AI agents. Looks only at DNS records, one TLS handshake, the start-page response headers and security.txt. No port scan, no login attempts, no payloads. Refuses private and internal targets. Node core only, zero dependencies, MIT. Owner: Techfunder World AG.
 
 Use it from an agent: run it as an MCP server over stdio (`npx contentum-check --mcp`), or start the A2A agent (`npx contentum-check --serve`, default 127.0.0.1:8787, agent card at /.well-known/agent-card.json), or call the CLI with `--json`. All three return the same result format (schemaVersion 1.x).
 
@@ -9,6 +9,7 @@ Owner workflow (CLI): `--report md|html` owner report, `--pack DIR` report files
 ## Docs
 
 - [Owner workflow](https://github.com/techfunder/contentum-check/blob/main/docs/owner-workflow.md): scan, report, ground rules
+- [Post-quantum readiness](https://github.com/techfunder/contentum-check/blob/main/docs/PQC.md): what the PQC section checks, score, standards
 - [Roadmap](https://github.com/techfunder/contentum-check/blob/main/ROADMAP.md)
 
 - [README](https://github.com/techfunder/contentum-check/blob/main/README.md): what it checks, install, config snippets for Claude Desktop, Cursor and generic MCP clients

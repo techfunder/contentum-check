@@ -136,5 +136,12 @@
  "web.err.unreach": "Không kết nối được dịch vụ kiểm tra. Vui lòng thử lại sau giây lát.",
  "web.gradeof": "{domain}: hạng {grade}",
  "web.entext": "Chi tiết phát hiện được hiển thị bằng tiếng Anh.",
- "r.getfix": "Nhờ khắc phục"
+ "r.getfix": "Nhờ khắc phục",
+ "f.pqc_kex.title": "Trao đổi khóa hậu lượng tử (TLS)",
+ "f.pqc_cert.title": "Thuật toán hậu lượng tử của chứng chỉ",
+ "f.pqc_ssh.title": "Trao đổi khóa hậu lượng tử (SSH)",
+ "cli.pqc": "Mức sẵn sàng PQC {score}/100, hạng {grade}",
+ "r.pqc": "Mức sẵn sàng hậu lượng tử (PQC)",
+ "r.pqc.note": "Được chấm điểm riêng và không thay đổi điểm chính. NIST ngừng khuyến nghị RSA và các thuật toán đường cong elliptic sau năm 2030 và cấm chúng sau năm 2035 (NIST IR 8547). Lộ trình của EU yêu cầu bắt đầu chuyển đổi trước cuối năm 2026 và chuyển các hệ thống rủi ro cao trước cuối năm 2030.",
+ "web.pqc": "Mức sẵn sàng PQC"
 }

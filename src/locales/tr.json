@@ -136,5 +136,12 @@
  "web.err.unreach": "Kontrol hizmetine ulaşılamadı. Biraz sonra tekrar deneyin.",
  "web.gradeof": "{domain}: not {grade}",
  "web.entext": "Bulgu ayrıntıları İngilizce gösterilir.",
- "r.getfix": "Bunu düzelttir"
+ "r.getfix": "Bunu düzelttir",
+ "f.pqc_kex.title": "Kuantum sonrası anahtar değişimi (TLS)",
+ "f.pqc_cert.title": "Kuantum sonrası sertifika algoritmaları",
+ "f.pqc_ssh.title": "Kuantum sonrası anahtar değişimi (SSH)",
+ "cli.pqc": "PQC hazırlığı {score}/100, not {grade}",
+ "r.pqc": "Kuantum sonrası hazırlık (PQC)",
+ "r.pqc.note": "Ayrı puanlanır, ana puanı değiştirmez. NIST, RSA ve eliptik eğri algoritmalarını 2030 sonrasında kullanımdan kaldırır ve 2035 sonrasında yasaklar (NIST IR 8547). AB yol haritası geçişe 2026 sonuna kadar başlanmasını ve yüksek riskli sistemlerin 2030 sonuna kadar taşınmasını ister.",
+ "web.pqc": "PQC hazırlığı"
 }

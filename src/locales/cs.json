@@ -135,5 +135,12 @@
  "web.err.unreach": "Služba kontroly není dostupná. Zkuste to za chvíli znovu.",
  "web.gradeof": "{domain}: známka {grade}",
  "web.entext": "Podrobnosti zjištění se zobrazují v angličtině.",
- "r.getfix": "Nechat opravit"
+ "r.getfix": "Nechat opravit",
+ "f.pqc_kex.title": "Postkvantová výměna klíčů (TLS)",
+ "f.pqc_cert.title": "Postkvantové algoritmy certifikátu",
+ "f.pqc_ssh.title": "Postkvantová výměna klíčů (SSH)",
+ "cli.pqc": "Připravenost na PQC {score}/100, známka {grade}",
+ "r.pqc": "Postkvantová připravenost (PQC)",
+ "r.pqc.note": "Hodnotí se zvlášť a nemění hlavní skóre. NIST po roce 2030 označí RSA a algoritmy eliptických křivek za zastaralé a po roce 2035 je zakáže (NIST IR 8547). Plán EU žádá zahájit přechod do konce roku 2026 a převést vysoce rizikové systémy do konce roku 2030.",
+ "web.pqc": "Připravenost na PQC"
 }

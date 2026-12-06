@@ -6,6 +6,21 @@
 //   IMPACT[id] = { why: what it means for the business, worst: realistic worst case, cash: what could cost money }
 
 const IMPACT = {
+  pqc_kex: {
+    why: 'Key exchange decides who can read the encrypted traffic later. Attackers can record traffic today and decrypt it once a large quantum computer exists.',
+    worst: 'Customer data, logins and business documents sent to the site today become readable years later, when they may still be confidential.',
+    cash: 'Exposure of long-lived confidential data with notification and legal costs; growing pressure in audits, tenders and customer questionnaires as the 2030 deadlines of NIST and the EU approach.'
+  },
+  pqc_cert: {
+    why: 'The certificate proves the site is genuine. RSA and ECDSA signatures can be forged by a large quantum computer and are scheduled for retirement.',
+    worst: 'Without an inventory and automated renewal, the forced switch to post-quantum certificates becomes a rushed project across every server and device.',
+    cash: 'Migration cost that grows with every unmanaged certificate; audit findings under NIS2-style rules that expect cryptographic asset management.'
+  },
+  pqc_ssh: {
+    why: 'SSH protects administrator access to servers. Recorded SSH sessions can be decrypted later if the key exchange is classical.',
+    worst: 'Recorded administrator sessions, including commands and the secrets typed into them, become readable once a large quantum computer exists.',
+    cash: 'Leaked credentials and configuration can lead to a later breach; usually a cheap fix through a software update.'
+  },
   tls_cert: {
     why: 'The certificate is what lets a visitor\'s browser trust that it is talking to your site and nobody else.',
     worst: 'Browsers show a full-page warning or refuse to connect, so customers and partners cannot reach the site or its APIs until it is fixed.',

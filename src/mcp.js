@@ -29,7 +29,7 @@ const TOOLS = [
   {
     name: 'check_domain',
     title: 'Check a domain',
-    description: 'Run the passive security check against one public domain (TLS certificate and protocol, security headers, SPF, DMARC, MTA-STS, TLS-RPT, CAA, security.txt). Returns score, grade and findings with severity, plain-English explanation and fix hint. Passive only; refuses IP addresses, localhost and internal names. Takes up to about 30 seconds.',
+    description: 'Run the passive PQC Security Check against one public domain: post-quantum readiness (ML-KEM key exchange, certificate algorithms) plus all security checks (TLS certificate and protocol, security headers, SPF, DMARC, MTA-STS, TLS-RPT, CAA, security.txt). Returns score, grade and findings with severity, plain-English explanation and fix hint. Passive only; refuses IP addresses, localhost and internal names. Takes up to about 30 seconds.',
     inputSchema: {
       type: 'object',
       properties: { domain: { type: 'string', description: 'Public domain name, for example "example.com". A URL is accepted and reduced to its host.', maxLength: 300 } },

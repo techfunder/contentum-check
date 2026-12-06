@@ -136,5 +136,12 @@
  "web.err.unreach": "无法连接检查服务。请稍后再试。",
  "web.gradeof": "{domain}：等级 {grade}",
  "web.entext": "检查结果的详细说明以英文显示。",
- "r.getfix": "请人修复"
+ "r.getfix": "请人修复",
+ "f.pqc_kex.title": "后量子密钥交换 (TLS)",
+ "f.pqc_cert.title": "证书的后量子算法",
+ "f.pqc_ssh.title": "后量子密钥交换 (SSH)",
+ "cli.pqc": "PQC 就绪度 {score}/100,等级 {grade}",
+ "r.pqc": "后量子就绪度 (PQC)",
+ "r.pqc.note": "单独评分,不影响主分数。NIST 将在 2030 年后弃用 RSA 和椭圆曲线算法,并在 2035 年后禁止使用 (NIST IR 8547)。欧盟路线图要求在 2026 年底前开始迁移,并在 2030 年底前完成高风险系统的迁移。",
+ "web.pqc": "PQC 就绪度"
 }

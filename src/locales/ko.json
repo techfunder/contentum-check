@@ -136,5 +136,12 @@
  "web.err.unreach": "점검 서비스에 연결할 수 없습니다. 잠시 후 다시 시도하세요.",
  "web.gradeof": "{domain}: 등급 {grade}",
  "web.entext": "결과 세부 정보는 영어로 표시됩니다.",
- "r.getfix": "수정 요청"
+ "r.getfix": "수정 요청",
+ "f.pqc_kex.title": "양자내성 키 교환 (TLS)",
+ "f.pqc_cert.title": "인증서의 양자내성 알고리즘",
+ "f.pqc_ssh.title": "양자내성 키 교환 (SSH)",
+ "cli.pqc": "PQC 준비도 {score}/100, 등급 {grade}",
+ "r.pqc": "양자내성 준비도 (PQC)",
+ "r.pqc.note": "별도로 채점되며 주 점수에는 영향을 주지 않습니다. NIST는 RSA와 타원곡선 알고리즘을 2030년 이후 사용 중단 권고하고 2035년 이후 금지합니다 (NIST IR 8547). EU 로드맵은 2026년 말까지 전환을 시작하고 고위험 시스템은 2030년 말까지 전환할 것을 요구합니다.",
+ "web.pqc": "PQC 준비도"
 }

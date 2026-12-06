@@ -135,5 +135,12 @@
  "web.err.unreach": "Tjektjenesten kunne ikke nås. Prøv igen om lidt.",
  "web.gradeof": "{domain}: karakter {grade}",
  "web.entext": "Detaljer om fund vises på engelsk.",
- "r.getfix": "Få det rettet"
+ "r.getfix": "Få det rettet",
+ "f.pqc_kex.title": "Post-kvante nøgleudveksling (TLS)",
+ "f.pqc_cert.title": "Post-kvante certifikatalgoritmer",
+ "f.pqc_ssh.title": "Post-kvante nøgleudveksling (SSH)",
+ "cli.pqc": "PQC-parathed {score}/100, karakter {grade}",
+ "r.pqc": "Post-kvante parathed (PQC)",
+ "r.pqc.note": "Vurderes separat og ændrer ikke hovedscoren. NIST udfaser RSA og elliptiske kurve-algoritmer efter 2030 og forbyder dem efter 2035 (NIST IR 8547). EU's køreplan beder om at starte overgangen senest ved udgangen af 2026 og flytte højrisikosystemer senest ved udgangen af 2030.",
+ "web.pqc": "PQC-parathed"
 }

@@ -145,5 +145,12 @@
  "web.err.unreach": "Could not reach the check service. Try again in a moment.",
  "web.gradeof": "{domain}: grade {grade}",
  "web.entext": "Finding details are shown in English.",
- "r.getfix": "Get this fixed"
+ "r.getfix": "Get this fixed",
+ "f.pqc_kex.title": "Post-quantum key exchange (TLS)",
+ "f.pqc_cert.title": "Post-quantum certificate algorithms",
+ "f.pqc_ssh.title": "Post-quantum key exchange (SSH)",
+ "cli.pqc": "PQC readiness {score}/100, grade {grade}",
+ "r.pqc": "Post-quantum readiness (PQC)",
+ "r.pqc.note": "Scored separately; it does not change the main score. NIST deprecates RSA and elliptic-curve public-key algorithms after 2030 and disallows them after 2035 (NIST IR 8547). The EU roadmap asks to start the transition by the end of 2026 and to move high-risk systems by the end of 2030.",
+ "web.pqc": "PQC readiness"
 }

@@ -135,5 +135,12 @@
  "web.err.unreach": "Não foi possível contatar o serviço. Tente de novo em instantes.",
  "web.gradeof": "{domain}: nota {grade}",
  "web.entext": "Os detalhes das constatações são mostrados em inglês.",
- "r.getfix": "Corrigir isto"
+ "r.getfix": "Corrigir isto",
+ "f.pqc_kex.title": "Troca de chaves pós-quântica (TLS)",
+ "f.pqc_cert.title": "Algoritmos pós-quânticos do certificado",
+ "f.pqc_ssh.title": "Troca de chaves pós-quântica (SSH)",
+ "cli.pqc": "Prontidão PQC {score}/100, nota {grade}",
+ "r.pqc": "Prontidão pós-quântica (PQC)",
+ "r.pqc.note": "Pontuado à parte; não altera a pontuação principal. O NIST descontinua RSA e os algoritmos de curva elíptica após 2030 e proíbe-os após 2035 (NIST IR 8547). O roteiro da UE pede o início da transição até ao final de 2026 e a migração dos sistemas de alto risco até ao final de 2030.",
+ "web.pqc": "Prontidão PQC"
 }

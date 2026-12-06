@@ -11,7 +11,9 @@ const USAGE = `contentum-check ${pkg.version}
 usage:
   [--lang CODE]                         language of human-readable output (default en): ${require('../src/i18n').LANGS.join(' ')}
                                         (CLI text, owner report, web UI; --json stays English)
-  contentum-check <domain> [--json]     passive check of one domain you own or may check
+  contentum-check <domain> [--json]     passive PQC Security Check of one domain you own or may check:
+                                        post-quantum readiness first, then all security checks
+  contentum-check <domain> --ssh HOST   also read the SSH key exchange list of HOST (the domain or a subdomain, port 22)
   contentum-check --mcp                 MCP server on stdio (tools: check_domain, explain_finding, list_checks)
   contentum-check --serve [--port N] [--host H] [--public-url URL]
                                         A2A agent on HTTP (default 127.0.0.1:8787), agent card at /.well-known/agent-card.json
@@ -75,7 +77,7 @@ if (flag('--mcp')) {
   const { normalize, run } = require('../src/check');
   const { report } = require('../src/findings');
   const json = flag('--json');
-  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack', '--lang', '--fix-url']);
+  const VALUE = new Set(['--report', '--out', '--brand', '--author', '--contact', '--pack', '--lang', '--fix-url', '--ssh']);
   const input = args.find((a, i) => !a.startsWith('--') && !(i > 0 && VALUE.has(args[i - 1])));
   if (!input || flag('--help')) {
     console.error(USAGE);
@@ -98,6 +100,13 @@ if (flag('--mcp')) {
     try { fs.writeFileSync(opt('--out'), text.endsWith('\n') ? text : text + '\n', { flag: 'wx' }); console.error(t('cli.written', { path: opt('--out') })); }
     catch (e) { console.error('error: ' + (e.code === 'EEXIST' ? `${opt('--out')} exists; refusing to overwrite` : e.message)); process.exit(3); }
   };
+  const pqcDetail = (f) => {
+    const d = f.data || {};
+    if (f.id === 'pqc_kex') return `${d.version || ''}${d.group ? ' ' + d.group : ''}`.trim();
+    if (f.id === 'pqc_cert' && d.leaf) return `${d.leaf.keyAlg}${d.leaf.curve ? ' ' + d.leaf.curve : d.leaf.keyBits ? ' ' + d.leaf.keyBits : ''}, ${d.leaf.sigAlg}`;
+    if (f.id === 'pqc_ssh') return (d.pqKex || []).join(', ') || 'classical only';
+    return '';
+  };
   const exitOf = (r) => { process.exitCode = r.findings.some((f) => f.status === 'fail') ? 1 : 0; };
 
   if (flag('--pack')) {
@@ -109,11 +118,16 @@ if (flag('--mcp')) {
       exitOf(b.report);
     }).catch((e) => { console.error('error:', e.message); process.exit(3); });
   } else {
-    run(domain).then((raw) => {
+    run(domain, { ssh: opt('--ssh') }).then((raw) => {
       const r = report(raw);
       if (flag('--report')) { emit(require('../src/ownerreport').ownerReport(r, Object.assign({ format: opt('--report') }, wopts))); return exitOf(r); }
       if (json) { console.log(JSON.stringify(r, null, 2)); process.exitCode = r.findings.some((f) => f.status === 'fail') ? 1 : 0; return; }
       if (r.error) return console.log(`${r.domain}: ${r.status}. ${lang === 'en' ? r.error.message : t('err.' + (r.error.code === 'blocked' || r.error.code === 'nxdomain' ? r.error.code : 'error'))}`);
+      if (r.pqc) {                                  // PQC readiness first, then every existing check as before
+        console.log(`${r.domain}  ${r.pqc.score == null ? 'PQC' : t('cli.pqc', { score: r.pqc.score, grade: r.pqc.grade })}`);
+        for (const f of r.pqc.findings) console.log(`  ${f.status.toUpperCase().padEnd(4)} ${f.severity.padEnd(8)} ${'pqc'.padEnd(7)} ${f.id.padEnd(9)} ${pqcDetail(f)}`);
+        console.log('');
+      }
       console.log(`${r.domain}  ${t('cli.score')} ${r.score}/100  ${t('cli.grade')} ${r.grade}  (${r.durationMs} ms)`);
       for (const f of r.findings) console.log(`  ${f.status.toUpperCase().padEnd(4)} ${f.severity.padEnd(8)} ${f.group.padEnd(7)} ${f.id}`);
       console.log('\n' + t('cli.hint'));

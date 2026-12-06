@@ -16,6 +16,11 @@ const DEEPER = {
   reason: 'This check sees one request from outside. Confirming it holds across all hosts, subdomains and services needs a permission-based scan.'
 };
 const RFC = n => 'https://www.rfc-editor.org/rfc/rfc' + n;
+const PQC = {
+  fips203: 'https://csrc.nist.gov/pubs/fips/203/final', fips204: 'https://csrc.nist.gov/pubs/fips/204/final', fips205: 'https://csrc.nist.gov/pubs/fips/205/final',
+  ir8547: 'https://csrc.nist.gov/pubs/ir/8547/final', tlsHybrid: 'https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/',
+  euRoadmap: 'https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography'
+};
 const MDN = h => 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/' + h;
 
 // detail sentences from data/software.json (end of life, newer patch, CISA KEV per product)
@@ -203,6 +208,38 @@ const CATALOG = {
       warn: () => 'No CAA records, so any certificate authority may issue a certificate for the domain.',
       fail: () => 'No CAA records.'
     }
+  },
+  // post-quantum readiness (src/pqc.js). Reported in report().pqc with its own score; never part of findings[] or the main score.
+  pqc_kex: {
+    group: 'tls', title: 'Post-quantum key exchange (TLS)', sev: { warn: 'medium', fail: 'high' }, deeper: true,
+    refs: [PQC.fips203, PQC.ir8547, PQC.tlsHybrid, PQC.euRoadmap],
+    fix: 'Enable the hybrid key exchange X25519MLKEM768 (ML-KEM, NIST FIPS 203, combined with X25519) for TLS 1.3 on the web server, load balancer or CDN. Recent versions support it: OpenSSL 3.5 and newer (on by default), BoringSSL, Go 1.24 and newer, and the major CDNs. Keep classical X25519 as fallback for old clients. A server that only speaks TLS 1.2 must move to TLS 1.3 first, because post-quantum key exchange in TLS needs TLS 1.3.',
+    text: {
+      pass: d => `The server picks the post-quantum key exchange ${d.group || 'ML-KEM'} (ML-KEM, NIST FIPS 203) when a client offers it, so recorded traffic stays protected even against a future quantum computer.`,
+      warn: d => d.draftKyber ? `The server picks ${d.group}, a pre-standard Kyber draft that browsers have dropped. Clients that only offer the standard ML-KEM groups fall back to classical key exchange.`
+        : `The server supports TLS 1.3 but picks the classical key exchange ${d.group || 'X25519 or ECDHE'} even when a client offers ML-KEM. Traffic recorded today could be decrypted once a large quantum computer exists ("harvest now, decrypt later").`,
+      fail: d => `The server does not support TLS 1.3 (it answered with ${d.version || 'an older version'}), so it cannot use post-quantum key exchange at all.`
+    }
+  },
+  pqc_cert: {
+    group: 'tls', title: 'Post-quantum certificate algorithms', sev: { warn: 'low', fail: 'high' }, deeper: true,
+    refs: [PQC.fips204, PQC.fips205, PQC.ir8547, PQC.euRoadmap],
+    fix: 'Nothing to switch today for public websites: browsers do not yet accept ML-DSA certificates. Prepare instead: list where RSA and ECDSA keys and certificates are used (an inventory), automate certificate renewal (ACME) so the algorithm can be changed quickly, and use at least RSA 2048 or ECDSA P-256 with SHA-256. NIST deprecates RSA and ECDSA after 2030 and disallows them after 2035 (NIST IR 8547). Replace any SHA-1 signature or RSA key below 2048 bits now.',
+    text: {
+      pass: () => 'The served certificate chain uses post-quantum signatures (ML-DSA or SLH-DSA).',
+      warn: d => { const l = d.leaf || {}; return `The certificate uses ${l.keyAlg || 'a classical algorithm'}${l.keyBits ? ' ' + (l.curve || l.keyBits + ' bit') : ''} with ${l.sigAlg || 'a classical signature'}. That is fine against today's attackers, but it is quantum-vulnerable and NIST plans to deprecate it after 2030; this is the normal state for public websites until browsers accept post-quantum certificates.`; },
+      fail: d => { const l = (d.chain || []).find(c => /sha1|md5/i.test(c.sigAlg || '') || (/^RSA/.test(c.keyAlg || '') && c.keyBits < 2048) || (c.keyAlg === 'ECDSA' && c.keyBits < 256)) || d.leaf || {}; return `The chain contains a certificate that is weak even without a quantum computer (${l.keyAlg || '?'}${l.keyBits ? ' ' + l.keyBits + ' bit' : ''}, ${l.sigAlg || '?'}).`; }
+    }
+  },
+  pqc_ssh: {
+    group: 'tls', title: 'Post-quantum key exchange (SSH)', sev: { warn: 'medium', fail: 'high' }, deeper: true,
+    refs: [PQC.fips203, PQC.ir8547, 'https://www.openssh.com/pq.html'],
+    fix: 'Update OpenSSH to 9.9 or newer (mlkem768x25519-sha256; the default since OpenSSH 10.0) or at least 9.0 (sntrup761x25519-sha512), and make sure the KexAlgorithms setting does not remove them.',
+    text: {
+      pass: d => `The SSH server offers post-quantum key exchange (${(d.pqKex || []).join(', ')}).`,
+      warn: () => 'The SSH server offers only classical key exchange, so recorded SSH sessions could be decrypted by a future quantum computer.',
+      fail: () => 'The SSH server offers no usable key exchange.'
+    }
   }
 };
 
@@ -257,6 +294,25 @@ function catalog() {
   }));
 }
 
+// the post-quantum readiness section: own score, the evidence, and findings in the same format as findings[]
+const PQC_NOTE = 'Post-quantum readiness is scored on its own and does not change the main score. NIST deprecates quantum-vulnerable public-key algorithms (RSA, ECDSA, ECDH) after 2030 and disallows them after 2035 (NIST IR 8547); the EU roadmap asks to start the transition by the end of 2026 and to move high-risk systems by the end of 2030.';
+function pqcSection(p) {
+  const fs = (p.checks || []).map(finding).sort((a, b) => RANK[b.severity] - RANK[a.severity] || ST[b.status] - ST[a.status]);
+  const k = p.keyExchange || {};
+  const leaf = (p.certificates || []).find(c => !c.error) || null;
+  return {
+    score: p.score, grade: p.grade,
+    keyExchange: k.probed ? { tls13: k.tls13, version: k.version, group: k.group, mlkem: k.mlkem, hybrid: k.hybrid, draftKyber: k.draftKyber } : { probed: false, error: k.error || null },
+    certificates: (p.certificates || []).map(c => Object.assign({}, c)),
+    leaf: leaf ? { keyAlg: leaf.keyAlg, keyBits: leaf.keyBits, curve: leaf.curve, sigAlg: leaf.sigAlg, notAfter: leaf.notAfter, quantumSafe: leaf.quantumSafe } : null,
+    ssh: p.ssh || null,
+    summary: { pass: fs.filter(f => f.status === 'pass').length, warn: fs.filter(f => f.status === 'warn').length, fail: fs.filter(f => f.status === 'fail').length },
+    findings: fs,
+    note: PQC_NOTE,
+    references: [PQC.fips203, PQC.fips204, PQC.fips205, PQC.ir8547, PQC.euRoadmap]
+  };
+}
+
 function report(r) {
   const base = {
     schemaVersion: SCHEMA_VERSION,
@@ -270,11 +326,12 @@ function report(r) {
     score: null,
     grade: null,
     summary: { pass: 0, warn: 0, fail: 0, topIssues: [] },
+    pqc: undefined,                       // post-quantum readiness section, set below when the check ran (shown first)
     findings: [],
     error: null,
     deeperScans: { provider: 'CONTENTUM by Techfunder World AG', url: DEEPER.url,
       note: 'This is a free passive check of the public surface. Permission-based deeper scans are offered at contentum.com.' },
-    scope: 'DNS records, one TLS handshake, the response headers of the start page and security.txt. No port scan, no login attempts, no payloads.'
+    scope: 'DNS records, one TLS handshake, the response headers of the start page and security.txt, plus one TLS ClientHello that shows which key exchange the server picks (post-quantum readiness). No port scan, no login attempts, no payloads.'
   };
   if (r.error) {
     const msg = {
@@ -283,6 +340,7 @@ function report(r) {
     };
     base.status = r.error === 'blocked' || r.error === 'nxdomain' ? r.error : 'error';
     base.error = { code: r.error, message: msg[r.error] || 'The check could not be completed.' };
+    delete base.pqc;
     return base;
   }
   const findings = r.checks.map(finding);
@@ -292,7 +350,8 @@ function report(r) {
   for (const f of findings) base.summary[f.status]++;
   base.findings = findings.slice().sort((a, b) => RANK[b.severity] - RANK[a.severity] || ST[b.status] - ST[a.status]);
   base.summary.topIssues = base.findings.filter(f => f.status !== 'pass').slice(0, 3).map(f => f.id);
+  if (r.pqc) { base.pqc = pqcSection(r.pqc); base.summary.pqc = { score: base.pqc.score, grade: base.pqc.grade }; } else delete base.pqc;
   return base;
 }
 
-module.exports = { SCHEMA_VERSION, SEVERITIES, CATALOG, report, finding, explain, catalog, severity };
+module.exports = { PQC, pqcSection, SCHEMA_VERSION, SEVERITIES, CATALOG, report, finding, explain, catalog, severity };
