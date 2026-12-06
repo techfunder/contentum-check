@@ -17,7 +17,7 @@
     "organization": "Techfunder World AG",
     "url": "https://contentum.com"
   },
-  "version": "1.12.3",
+  "version": "1.12.4",
   "documentationUrl": "https://github.com/techfunder/contentum-check/blob/main/docs/agents.md",
   "capabilities": {
     "streaming": false,

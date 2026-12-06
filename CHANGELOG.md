@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12.4
+- Handle invalid TLS validTo dates and expose helper (#17)
+
 ## 1.12.3
 - Optional Get this fixed hand-off (--fix-url), OFF by default (#14)
 
