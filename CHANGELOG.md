@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- CONTRIBUTING.md: how to extend the PQC readiness checks (`pqc_kex`, `pqc_cert`, `pqc_ssh` in `src/pqc.js`).
+  Docs only; see [docs/PQC.md](docs/PQC.md).
+
 ## 1.13.0
 - PQC Security Check: every result now starts with a post-quantum readiness section (`pqc` in the JSON, before `findings`; first in the CLI, owner report and web UI), with its own score and grade. All existing checks, the main score, `findings`, `summary` counts, `topIssues` and exit codes are unchanged.
 - `pqc_kex`: one passive TLS ClientHello that offers ML-KEM first (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, pure ML-KEM, then the pre-standard X25519Kyber768Draft00 and classical groups) with an empty key_share; the HelloRetryRequest shows the group the server picks. Pass for ML-KEM, warn for classical-only TLS 1.3 or the Kyber draft, fail without TLS 1.3. Works on Node 18 and newer, independent of the local OpenSSL.
