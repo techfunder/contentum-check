@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.2
+- Data refresh of `data/software.json` (CISA KEV catalog 2026.12.09, endoflife.date):
+  - nginx 1.31: latest patch release 1.31.10 -> 1.31.11.
+  - nginx 1.30: latest patch release 1.30.8 -> 1.30.9.
+
 ## 1.13.1
 - fixhub: add helper to summarise open findings for hand-off (#22)
 
