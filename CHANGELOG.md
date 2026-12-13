@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.3
+- Data refresh of `data/software.json` (CISA KEV catalog 2026.12.11, endoflife.date):
+  - Apache HTTP Server 2.4: latest patch release 2.4.71 -> 2.4.72.
+
 ## 1.13.2
 - Data refresh of `data/software.json` (CISA KEV catalog 2026.12.09, endoflife.date):
   - nginx 1.31: latest patch release 1.31.10 -> 1.31.11.
