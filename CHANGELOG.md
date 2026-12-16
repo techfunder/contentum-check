@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.4
+- Data refresh of `data/software.json` (CISA KEV catalog 2026.12.16, endoflife.date):
+  - Apache HTTP Server: newly on the CISA KEV list: CVE-2024-38474.
+
 ## 1.13.3
 - Data refresh of `data/software.json` (CISA KEV catalog 2026.12.11, endoflife.date):
   - Apache HTTP Server 2.4: latest patch release 2.4.71 -> 2.4.72.

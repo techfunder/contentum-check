@@ -59,6 +59,12 @@
      "ransomware": true
     },
     {
+     "cve": "CVE-2024-38474",
+     "name": "Apache HTTP Server Improper Encoding or Escaping of Output Vulnerability",
+     "dateAdded": "2026-12-16",
+     "ransomware": false
+    },
+    {
      "cve": "CVE-2024-38475",
      "name": "Apache HTTP Server Improper Escaping of Output Vulnerability",
      "dateAdded": "2025-05-01",
