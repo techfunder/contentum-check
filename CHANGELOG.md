@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.5
+- Data refresh of `data/software.json` (CISA KEV catalog 2026.12.18, endoflife.date):
+  - PHP 8.6: latest patch release 8.6.0 -> 8.6.1.
+  - PHP 8.5: latest patch release 8.5.13 -> 8.5.14.
+  - PHP 8.4: latest patch release 8.4.28 -> 8.4.29.
+  - PHP 8.3: latest patch release 8.3.37 -> 8.3.38.
+  - PHP 8.2: latest patch release 8.2.36 -> 8.2.37.
+
 ## 1.13.4
 - Data refresh of `data/software.json` (CISA KEV catalog 2026.12.16, endoflife.date):
   - Apache HTTP Server: newly on the CISA KEV list: CVE-2024-38474.
